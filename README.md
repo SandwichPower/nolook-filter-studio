@@ -1,3 +1,5 @@
+> **Personal project:** This version may contain translation issues and is not perfect. It was made solely as a personal project.
+
 Build ready-to-import NoLook spoiler filters for films, series, games, anime, books, music and events.
 
 [Open NoLook Filter Studio](NoLook_Filter_Studio.html)

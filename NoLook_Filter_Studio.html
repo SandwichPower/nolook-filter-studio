@@ -889,7 +889,6 @@
 
       <div class="actions">
         <button class="primary" id="download" type="button" data-i18n="download">Download .nolook</button>
-        <button class="ghost" id="saveLocalBtn" type="button" data-i18n="saveLocal">Save to Browser Library</button>
         <button class="ghost" id="copyJson" type="button" data-i18n="copyJson">Copy JSON</button>
         <label class="file-button">
           <span data-i18n="import">Import .nolook</span>
@@ -3387,17 +3386,34 @@
         .replace(/[^\p{L}\p{N}\-_ ]+/gu, "")
         .trim()
         .replace(/\s+/g, "-") || "spoiler-filter";
+      const fileName = `${safeFileName}.nolook`;
+      const jsonText = JSON.stringify(payload, null, 2);
 
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${safeFileName}.nolook`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      setStatus(t("statusExported", { file: `${safeFileName}.nolook` }));
+      try {
+        const blob = new Blob([jsonText], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        link.rel = "noopener";
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setStatus(t("statusExported", { file: fileName }));
+      } catch {
+        // Fallback for restricted/sandboxed contexts where Blob download is blocked
+        const dataUrl = "data:application/json;charset=utf-8," + encodeURIComponent(jsonText);
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = fileName;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setStatus(t("statusExported", { file: fileName }));
+      }
     }
 
     async function copyFilterJson() {
@@ -3892,7 +3908,6 @@
       setupChipAddition();
 
       $("download").addEventListener("click", downloadNoLookFile);
-      $("saveLocalBtn").addEventListener("click", saveCurrentToLibrary);
       $("copyJson").addEventListener("click", copyFilterJson);
       $("importFile").addEventListener("change", handleImportFile);
 

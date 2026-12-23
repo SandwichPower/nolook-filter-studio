@@ -903,18 +903,6 @@
       </details>
     </section>
 
-    <!-- STEP 04: OFFLINE FILTER LIBRARY -->
-    <section class="panel" aria-labelledby="library-title">
-      <div class="section-heading">
-        <div>
-          <p class="step" data-i18n="libraryStep">04 · LOCAL FILTER LIBRARY (OFFLINE READY)</p>
-          <h2 id="library-title" data-i18n="savedFiltersTitle">Saved filters on this device</h2>
-        </div>
-        <span class="hint" id="libraryCount">0 saved filters</span>
-      </div>
-      <div class="library-list" id="libraryList"></div>
-    </section>
-
     <!-- Documentation & Architecture Notes -->
     <section class="note">
       <h2 data-i18n="howItWorks">How NoLook Filter Studio works</h2>
@@ -922,7 +910,7 @@
       <ul>
         <li data-i18n="noteArch">Free Metadata Architecture (€0/month): Queries public CORS-enabled endpoints directly from your browser with local response caching and graceful fallback across Wikidata, TVmaze (TV series & cast), AniList (anime & manga), Open Library (books), MusicBrainz (albums & artists), and Wikipedia.</li>
         <li data-i18n="noteScript">Translation & Script Integrity: Preserves original Unicode scripts (Latin, Japanese, Korean, Chinese, Cyrillic, Arabic) without destructive ASCII stripping. Distinguishes official/metadata titles from contextual language packs.</li>
-        <li data-i18n="noteOffline">Offline Support: Saved filters and the editor remain fully functional offline via localStorage and Service Worker caching. Live database searches require an active internet connection.</li>
+        <li data-i18n="noteOffline">Offline Support: The editor remains usable offline via Service Worker caching, and filters are downloaded directly to your computer as .nolook files. Live database searches require an active internet connection.</li>
       </ul>
       <p><span data-i18n="createdBy">NoLook was created by</span> <a href="https://github.com/ItsZedK" target="_blank" rel="noopener">ItsZedK</a>. <span data-i18n="disclaimer">This is an unofficial community tool and is not affiliated with NoLook.</span></p>
     </section>
@@ -934,7 +922,7 @@
     <p class="hint" style="margin-bottom: 12px;" data-i18n="privacyModalIntro">NoLook Filter Studio runs 100% locally in your browser with zero tracking, no accounts, and a €0/month operating budget.</p>
     <ul style="color: var(--muted); font-size: .88rem; padding-left: 18px; line-height: 1.6;">
       <li data-i18n="privacyItem1">What is sent externally: Only the search query you type is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).</li>
-      <li data-i18n="privacyItem2">Local storage: Your saved filters, custom edits, and UI preferences are stored exclusively in your browser's local storage.</li>
+      <li data-i18n="privacyItem2">Local storage: Filters are not stored in a browser library; when you export, .nolook files are downloaded directly to your computer. Only UI language preferences remain in browser storage.</li>
       <li data-i18n="privacyItem3">Free API limits: Public APIs enforce rate limits. Results are cached in memory during your session to keep requests fast and respectful.</li>
     </ul>
     <div class="actions" style="justify-content: flex-end;">
@@ -1123,23 +1111,23 @@
         savedFiltersTitle: "Saved filters on this device",
         savedFiltersCount: "{count} saved filters",
         savedFilterSingle: "1 saved filter",
-        noSavedFilters: "No saved filters yet. Generate or import a filter and click \"Save to Browser Library\" to store it for offline editing.",
+        noSavedFilters: "No saved filters yet. Generate or import a filter to manage it here for offline editing.",
         loadAndEdit: "Load & Edit",
         delete: "Delete",
         howItWorks: "How NoLook Filter Studio works",
         howText: "Keywords blur matching posts immediately. Spoiler words only trigger when a topic word appears nearby, catching vague plot reveals without hiding everyday unrelated posts.",
         noteArch: "Free Metadata Architecture (€0/month): Queries public CORS-enabled endpoints directly from your browser with local response caching and graceful fallback across Wikidata, TVmaze (TV series & cast), AniList (anime & manga), Open Library (books), MusicBrainz (albums & artists), and Wikipedia.",
         noteScript: "Translation & Script Integrity: Preserves original Unicode scripts (Latin, Japanese, Korean, Chinese, Cyrillic, Arabic) without destructive ASCII stripping. Distinguishes official/metadata titles from contextual language packs.",
-        noteOffline: "Offline Support: Saved filters and the editor remain fully functional offline via localStorage and Service Worker caching. Live database searches require an active internet connection.",
+        noteOffline: "Offline Support: The editor remains usable offline via Service Worker caching, and filters are downloaded directly to your computer as .nolook files. Live database searches require an active internet connection.",
         createdBy: "NoLook was created by",
         disclaimer: "This is an unofficial community tool and is not affiliated with NoLook.",
         allLanguages: "All included languages (Global)",
         englishItalian: "English + Italiano (Default)",
         privacyModalTitle: "Privacy, Data Sources & Free-Tier Limits",
         privacyModalIntro: "NoLook Filter Studio runs 100% locally in your browser with zero tracking, no accounts, and a €0/month operating budget.",
-        privacyItem1: "What is sent externally: Only the search query you type is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
-        privacyItem2: "Local storage: Your saved filters, custom edits, and UI preferences are stored exclusively in your browser's local storage.",
-        privacyItem3: "Free API limits: Public APIs enforce rate limits. Results are cached in memory during your session to keep requests fast and respectful.",
+        privacyItem1: "External requests: Only the title you search is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        privacyItem2: "Local storage: Filters are downloaded directly to your computer as .nolook files rather than stored in a browser library; only UI preferences remain in browser storage.",
+        privacyItem3: "Rate limits & caching: Free public APIs enforce rate limits; session responses are cached in memory to reduce repeated requests.",
         close: "Close",
         countsTemplate: "{k} keywords · {s} spoiler words · {t} topic words",
         statusReady: "Ready. Search a title or enter your own terms below.",
@@ -1245,23 +1233,23 @@
         savedFiltersTitle: "Filtri salvati su questo dispositivo",
         savedFiltersCount: "{count} filtri salvati",
         savedFilterSingle: "1 filtro salvato",
-        noSavedFilters: "Nessun filtro salvato. Genera o importa un filtro e clicca su \"Salva nella libreria browser\" per conservarlo offline.",
+        noSavedFilters: "Nessun filtro salvato. Genera o importa un filtro per gestirlo qui anche offline.",
         loadAndEdit: "Carica e modifica",
         delete: "Elimina",
         howItWorks: "Come funziona NoLook Filter Studio",
         howText: "Le parole chiave sfocano subito i post corrispondenti. Le parole spoiler si attivano solo vicino a una parola argomento, intercettando gli spoiler vaghi senza nascondere post non correlati.",
         noteArch: "Architettura Metadati Gratuita (0 €/mese): Interroga endpoint pubblici CORS direttamente dal browser con cache locale su Wikidata, TVmaze (serie TV e cast), AniList (anime e manga), Open Library (libri), MusicBrainz (album e artisti) e Wikipedia.",
         noteScript: "Integrità Traduzioni e Scritture: Mantiene gli alfabeti Unicode originali (latino, giapponese, coreano, cinese, cirillico, arabo) senza rimuovere caratteri non ASCII.",
-        noteOffline: "Supporto Offline: I filtri salvati e l'editor restano completamente utilizzabili offline tramite localStorage e Service Worker. Le ricerche online richiedono connessione internet.",
+        noteOffline: "Supporto Offline: L'editor resta utilizzabile offline tramite cache del Service Worker e i filtri vengono scaricati direttamente sul computer come file .nolook. Le ricerche online richiedono connessione internet.",
         createdBy: "NoLook è stato creato da",
         disclaimer: "Questo è uno strumento community non ufficiale e non è affiliato a NoLook.",
         allLanguages: "Tutte le lingue incluse (Globale)",
         englishItalian: "English + Italiano (Predefinito)",
         privacyModalTitle: "Privacy, Fonti Dati e Limiti Gratuiti",
-        privacyModalIntro: "NoLook Filter Studio funziona al 100% localmente nel tuo browser senza tracciamento, senza account e con budget 0 €/mese.",
-        privacyItem1: "Cosa viene inviato all'esterno: Solo il titolo cercato viene inviato direttamente alle API pubbliche (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
-        privacyItem2: "Archiviazione locale: I filtri salvati, le modifiche e le preferenze restano esclusivamente nella memoria locale del tuo browser.",
-        privacyItem3: "Limiti API gratuite: Le API pubbliche applicano limiti di frequenza. I risultati vengono memorizzati in cache durante la sessione.",
+        privacyModalIntro: "NoLook Filter Studio gira al 100% in locale nel tuo browser: nessun tracciamento, nessun account e budget di 0 €/mese.",
+        privacyItem1: "Richieste esterne: Solo il titolo cercato viene inviato direttamente alle API pubbliche (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        privacyItem2: "Archiviazione locale: I filtri non restano in una libreria del browser ma vengono scaricati direttamente sul computer come file .nolook; solo le preferenze d'interfaccia restano in locale.",
+        privacyItem3: "Limiti e cache: Le API gratuite applicano rate limit; le risposte di sessione sono messe in cache in memoria per ridurre le chiamate.",
         close: "Chiudi",
         countsTemplate: "{k} parole chiave · {s} parole spoiler · {t} parole argomento",
         statusReady: "Pronto. Cerca un titolo o inserisci i tuoi termini qui sotto.",
@@ -1366,8 +1354,8 @@
         howItWorks: "Cómo funciona NoLook Filter Studio",
         howText: "Las palabras clave ocultan al instante publicaciones coincidentes. Las palabras de spoiler solo actúan cerca de una palabra de tema.",
         noteArch: "Arquitectura Gratuita (0 €/mes): Consulta APIs públicas directamente desde tu navegador con caché local en Wikidata, TVmaze, AniList, Open Library, MusicBrainz y Wikipedia.",
-        noteScript: "Integridad Multilingüe: Conserva escrituras Unicode originales sin eliminar caracteres no latinos.",
-        noteOffline: "Soporte Sin Conexión: Los filtros guardados y el editor funcionan sin internet mediante localStorage.",
+        noteScript: "Integridade Multilingüe: Conserva escrituras Unicode originales sin eliminar caracteres no latinos.",
+        noteOffline: "Soporte Sin Conexión: El editor sigue disponible sin conexión mediante caché y los filtros se descargan directamente en tu ordenador como archivos .nolook.",
         createdBy: "NoLook fue creado por",
         disclaimer: "Herramienta comunitaria no oficial, no afiliada a NoLook.",
         allLanguages: "Todos los idiomas incluidos",
@@ -1375,7 +1363,7 @@
         privacyModalTitle: "Privacidad, Fuentes y Límites Gratuitos",
         privacyModalIntro: "NoLook Filter Studio funciona 100% en tu navegador sin rastreo ni cuentas.",
         privacyItem1: "Datos externos: Solo tu búsqueda se envía a las APIs públicas de metadatos.",
-        privacyItem2: "Almacenamiento local: Tus filtros y ajustes se guardan exclusivamente en tu navegador.",
+        privacyItem2: "Almacenamiento local: Los filtros se descargan directamente en tu ordenador como archivos .nolook; solo las preferencias de interfaz quedan en el navegador.",
         privacyItem3: "Límites gratuitos: Las respuestas se almacenan en caché durante la sesión.",
         close: "Cerrar",
         countsTemplate: "{k} palabras clave · {s} palabras spoiler · {t} palabras tema",
@@ -1482,7 +1470,7 @@
         howText: "Les mots-clés masquent immédiatement les publications correspondantes. Les mots spoiler ne s'activent qu'à proximité d'un mot de sujet.",
         noteArch: "Architecture Gratuite (0 €/mois) : Interroge directement les API publiques depuis votre navigateur (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Intégrité Multilingue : Préserve les écritures Unicode originales sans supprimer les caractères non latins.",
-        noteOffline: "Mode Hors Ligne : Les filtres enregistrés et l'éditeur restent accessibles hors ligne via localStorage.",
+        noteOffline: "Mode Hors Ligne : L'éditeur reste utilisable hors ligne et les filtres sont téléchargés directement sur votre ordinateur au format .nolook.",
         createdBy: "NoLook a été créé par",
         disclaimer: "Outil communautaire non officiel, non affilié à NoLook.",
         allLanguages: "Toutes les langues incluses",
@@ -1490,7 +1478,7 @@
         privacyModalTitle: "Confidentialité, Sources et Limites Gratuites",
         privacyModalIntro: "NoLook Filter Studio fonctionne 100 % localement sans suivi ni compte.",
         privacyItem1: "Données externes : Seule votre recherche est envoyée aux API publiques.",
-        privacyItem2: "Stockage local : Vos filtres sont conservés uniquement dans votre navigateur.",
+        privacyItem2: "Stockage local : Les filtres sont téléchargés directement sur votre ordinateur au format .nolook ; seules les préférences d'interface restent dans le navigateur.",
         privacyItem3: "Limites gratuites : Les réponses sont mises en cache pendant la session.",
         close: "Fermer",
         countsTemplate: "{k} mots-clés · {s} mots spoiler · {t} mots de sujet",
@@ -1597,7 +1585,7 @@
         howText: "Schlüsselwörter verwischen passende Beiträge sofort. Spoilerwörter greifen nur in der Nähe eines Themenworts.",
         noteArch: "Kostenlose Architektur (0 €/Monat): Fragt öffentliche APIs direkt im Browser ab (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Schrift-Integrität: Bewahrt originale Unicode-Schriften ohne nicht-lateinische Zeichen zu entfernen.",
-        noteOffline: "Offline-Unterstützung: Gespeicherte Filter und Editor funktionieren offline über localStorage.",
+        noteOffline: "Offline-Unterstützung: Der Editor bleibt offline nutzbar; Filter werden direkt als .nolook-Datei auf deinen Computer heruntergeladen.",
         createdBy: "NoLook wurde erstellt von",
         disclaimer: "Inoffizielles Community-Tool, nicht mit NoLook verbunden.",
         allLanguages: "Alle enthaltenen Sprachen",
@@ -1605,7 +1593,7 @@
         privacyModalTitle: "Datenschutz, Quellen & Kostenlose Limits",
         privacyModalIntro: "NoLook Filter Studio läuft 100 % lokal ohne Tracking oder Konto.",
         privacyItem1: "Externe Daten: Nur deine Suchanfrage wird an öffentliche APIs gesendet.",
-        privacyItem2: "Lokaler Speicher: Deine Filter bleiben ausschließlich im Browser.",
+        privacyItem2: "Lokaler Speicher: Filter werden direkt als .nolook-Datei auf deinen Computer heruntergeladen; nur Spracheinstellungen bleiben im Browser.",
         privacyItem3: "Kostenlose Limits: Antworten werden während der Sitzung zwischengespeichert.",
         close: "Schließen",
         countsTemplate: "{k} Schlüsselwörter · {s} Spoilerwörter · {t} Themenwörter",
@@ -1712,7 +1700,7 @@
         howText: "Palavras-chave ocultam postagens correspondentes imediatamente. Palavras de spoiler só disparam quando uma palavra de tópico aparece por perto.",
         noteArch: "Arquitetura Gratuita (0 €/mês): Consulta APIs públicas diretamente do navegador com cache local (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Integridade de Escrita: Preserva caracteres Unicode originais sem remover scripts não latinos.",
-        noteOffline: "Suporte Offline: Filtros salvos e o editor continuam funcionando sem internet via localStorage.",
+        noteOffline: "Suporte Offline: O editor continua utilizável offline e os filtros são baixados diretamente para o computador como arquivos .nolook.",
         createdBy: "NoLook foi criado por",
         disclaimer: "Ferramenta comunitária não oficial, não afiliada ao NoLook.",
         allLanguages: "Todos os idiomas incluídos (Global)",
@@ -1720,7 +1708,7 @@
         privacyModalTitle: "Privacidade, Fontes de Dados e Limites Gratuitos",
         privacyModalIntro: "O NoLook Filter Studio roda 100% localmente no navegador, sem rastreamento ou contas.",
         privacyItem1: "Dados enviados externamente: Apenas sua busca é enviada às APIs públicas de metadados.",
-        privacyItem2: "Armazenamento local: Filtros salvos e preferências ficam apenas no seu navegador.",
+        privacyItem2: "Armazenamento local: Os filtros são baixados diretamente para o computador como arquivos .nolook; apenas as preferências de interface ficam no navegador.",
         privacyItem3: "Limites gratuitos: Respostas são armazenadas em cache durante a sessão.",
         close: "Fechar",
         countsTemplate: "{k} palavras-chave · {s} palavras de spoiler · {t} palavras de tópico",
@@ -1827,7 +1815,7 @@
         howText: "Ключевые слова скрывают совпадения сразу. Слова-спойлеры срабатывают только рядом с тематическим словом.",
         noteArch: "Бесплатная архитектура (0 €/мес): Прямые запросы к публичным API с кэшированием (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Целостность письма: Сохраняет исходные символы Unicode без удаления нелатинских алфавитов.",
-        noteOffline: "Работа офлайн: Сохранённые фильтры и редактор доступны без интернета через localStorage.",
+        noteOffline: "Работа офлайн: Редактор доступен офлайн, а фильтры скачиваются напрямую на компьютер в виде файлов .nolook.",
         createdBy: "NoLook создан пользователем",
         disclaimer: "Неофициальный инструмент сообщества, не связанный с NoLook.",
         allLanguages: "Все включённые языки (Глобально)",
@@ -1835,7 +1823,7 @@
         privacyModalTitle: "Конфиденциальность, источники и лимиты",
         privacyModalIntro: "NoLook Filter Studio работает на 100% локально без трекинга и аккаунтов.",
         privacyItem1: "Внешние запросы: В публичные API отправляется только ваш поисковый запрос.",
-        privacyItem2: "Локальное хранилище: Фильтры и настройки хранятся только в браузере.",
+        privacyItem2: "Локальное хранилище: Фильтры скачиваются напрямую на компьютер как файлы .nolook; в браузере хранятся только настройки интерфейса.",
         privacyItem3: "Лимиты API: Ответы кэшируются в рамках сеанса.",
         close: "Закрыть",
         countsTemplate: "{k} ключей · {s} слов-спойлеров · {t} слов темы",
@@ -1942,7 +1930,7 @@
         howText: "キーワードは一致する投稿を即座にぼかします。ネタバレ語はトピック語が近くにある場合のみ反応します。",
         noteArch: "無料メタデータ構成（月額0円）: Wikidata、TVmaze、AniList、Open Library、MusicBrainz、Wikipedia にブラウザから直接アクセスします。",
         noteScript: "多言語文字保持: 日本語・韓国語・中国語・アラビア語・キリル文字などを削除せずそのまま保持します。",
-        noteOffline: "オフライン対応: 保存済みフィルターとエディタはオフラインでも動作します。",
+        noteOffline: "オフライン対応: エディタはオフラインでも使え、フィルターは .nolook ファイルとしてパソコンに直接ダウンロードされます。",
         createdBy: "NoLook 作成者:",
         disclaimer: "非公式のコミュニティツールであり、NoLook とは提携していません。",
         allLanguages: "すべての収録言語",
@@ -1950,7 +1938,7 @@
         privacyModalTitle: "プライバシー・データソース・無料枠制限",
         privacyModalIntro: "NoLook Filter Studio はトラッキングやアカウント不要でブラウザ内で完結します。",
         privacyItem1: "外部送信データ: 入力した検索クエリのみが公開メタデータ API に送信されます。",
-        privacyItem2: "ローカル保存: 保存したフィルターや設定はブラウザ内のみに保存されます。",
+        privacyItem2: "ローカル保存: フィルターはブラウザのライブラリではなく .nolook ファイルとしてパソコンに直接ダウンロードされます。ブラウザには表示設定のみ保存されます。",
         privacyItem3: "無料API制限: セッション中は結果をキャッシュして負荷を抑えます。",
         close: "閉じる",
         countsTemplate: "キーワード {k} 件 · ネタバレ語 {s} 件 · トピック語 {t} 件",
@@ -2057,7 +2045,7 @@
         howText: "الكلمات المفتاحية تخفي المنشورات المطابقة فورًا. كلمات الحرق تعمل فقط عند وجود كلمة موضوع قريبة.",
         noteArch: "بنية مجانية (0 €/شهريًا): تستعلم من قواعد البيانات العامة مباشرة من متصفحك (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "سلامة النصوص واللغات: تحافظ على الأحرف الأصلية لجميع اللغات دون حذف النصوص غير اللاتينية.",
-        noteOffline: "العمل دون اتصال: تبقى المرشحات المحفوظة والمحرر متاحة بالكامل دون إنترنت.",
+        noteOffline: "العمل دون اتصال: يبقى المحرر متاحًا دون اتصال، ويتم تنزيل المرشحات مباشرة إلى جهاز الكمبيوتر كملفات .nolook.",
         createdBy: "أنشأ NoLook بواسطة",
         disclaimer: "أداة مجتمعية غير رسمية وليست تابعة لـ NoLook.",
         allLanguages: "جميع اللغات المضمنة",
@@ -2065,7 +2053,7 @@
         privacyModalTitle: "الخصوصية ومصادر البيانات",
         privacyModalIntro: "يعمل NoLook Filter Studio محليًا بنسبة 100% في متصفحك دون تتبع أو حسابات.",
         privacyItem1: "ما يُرسل خارجيًا: يتم إرسال نص البحث فقط إلى واجهات البيانات العامة.",
-        privacyItem2: "التخزين المحلي: تُحفظ مرشحاتك وتفضيلاتك داخل متصفحك فقط.",
+        privacyItem2: "التخزين المحلي: تُنزَّل المرشحات مباشرة إلى جهاز الكمبيوتر كملفات .nolook ولا تُحفظ في مكتبة المتصفح؛ وتبقى تفضيلات الواجهة فقط محليًا.",
         privacyItem3: "حدود الاستخدام المجاني: يتم تخزين النتائج مؤقتًا لتسريع الاستجابة.",
         close: "إغلاق",
         countsTemplate: "{k} كلمات مفتاحية · {s} كلمات حرق · {t} كلمات موضوع",
@@ -3502,168 +3490,7 @@
     /* =========================================================================
        9. LOCAL STORAGE FILTER LIBRARY (OFFLINE PERSISTENCE)
        ========================================================================= */
-    const STORAGE_KEY_LIBRARY = "nolook_studio_library_v1";
     const STORAGE_KEY_PREFS = "nolook_studio_prefs_v1";
-
-    function loadSavedLibrary() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_LIBRARY);
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCurrentToLibrary() {
-      const payload = buildNoLookPayload();
-      const validation = validateNoLookPayload(payload);
-      if (!validation.valid) {
-        setStatus(`Cannot save: ${validation.error}`, true);
-        return;
-      }
-
-      const library = loadSavedLibrary();
-      const entry = {
-        savedAt: new Date().toISOString(),
-        mediaType: $("mediaType").value,
-        strength: $("strength").value,
-        languagePack: $("language").value,
-        categories: {
-          identification: $("catIdentification").value,
-          characters: $("catCharacters").value,
-          terminology: $("catTerminology").value,
-          custom: $("catCustom").value
-        },
-        payload
-      };
-
-      const existingIdx = library.findIndex((item) => item.payload?.blocks?.[0]?.id === payload.blocks[0].id);
-      if (existingIdx >= 0) {
-        library[existingIdx] = entry;
-      } else {
-        library.unshift(entry);
-      }
-
-      try {
-        localStorage.setItem(STORAGE_KEY_LIBRARY, JSON.stringify(library));
-        renderLibrary();
-        setStatus(t("statusSaved", { name: payload.blocks[0].name }));
-      } catch {
-        setStatus("Browser storage quota exceeded. Export .nolook files to disk.", true);
-      }
-    }
-
-    function deleteFromLibrary(blockId) {
-      const library = loadSavedLibrary().filter((item) => item.payload?.blocks?.[0]?.id !== blockId);
-      localStorage.setItem(STORAGE_KEY_LIBRARY, JSON.stringify(library));
-      renderLibrary();
-      setStatus(t("statusDeleted"));
-    }
-
-    function loadFromLibrary(entry) {
-      const block = entry.payload.blocks[0];
-      const { format, version, exportedAt, blocks, ...restRoot } = entry.payload;
-      const { id, name, color, keywords, spoilerWords, topicWords, createdAt, updatedAt, ...restBlock } = block;
-
-      currentFilterState = {
-        id,
-        createdAt,
-        extraRootProps: restRoot,
-        extraBlockProps: restBlock,
-        keywords: uniqueTerms(keywords),
-        spoilerWords: uniqueTerms(spoilerWords),
-        topicWords: uniqueTerms(topicWords)
-      };
-
-      $("mediaType").value = entry.mediaType || "film";
-      $("strength").value = entry.strength || "bunker";
-      $("language").value = entry.languagePack || "both";
-      $("blockName").value = name;
-      $("blockName").dataset.autoGenerated = "false";
-      $("title").value = name;
-      $("color").value = color || "teal";
-
-      $("catIdentification").value = entry.categories?.identification || "";
-      $("catCharacters").value = entry.categories?.characters || "";
-      $("catTerminology").value = entry.categories?.terminology || "";
-      $("catCustom").value = entry.categories?.custom || "";
-
-      setListState("keywords", currentFilterState.keywords);
-      setListState("spoilerWords", currentFilterState.spoilerWords);
-      setListState("topicWords", currentFilterState.topicWords);
-      updatePreviewAndValidation();
-      setStatus(t("statusLoaded", { name }));
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderLibrary() {
-      const library = loadSavedLibrary();
-      $("libraryCount").textContent = library.length === 1
-        ? t("savedFilterSingle")
-        : t("savedFiltersCount", { count: library.length });
-      const listEl = $("libraryList");
-      listEl.replaceChildren();
-
-      if (!library.length) {
-        const empty = document.createElement("p");
-        empty.className = "hint";
-        empty.textContent = t("noSavedFilters");
-        listEl.appendChild(empty);
-        return;
-      }
-
-      const colorMap = {
-        teal: "#20c997", green: "#35e08a", purple: "#9775fa",
-        orange: "#ff922b", red: "#ff6b6b", blue: "#4dabf7"
-      };
-
-      library.forEach((entry) => {
-        const block = entry.payload.blocks[0];
-        const card = document.createElement("div");
-        card.className = "library-item";
-
-        const header = document.createElement("div");
-        header.className = "library-item-header";
-
-        const swatch = document.createElement("span");
-        swatch.className = "color-swatch";
-        swatch.style.background = colorMap[block.color] || "#35e08a";
-
-        const title = document.createElement("span");
-        title.className = "library-item-title";
-        title.textContent = block.name;
-
-        header.append(swatch, title);
-
-        const meta = document.createElement("div");
-        meta.className = "library-item-meta";
-        meta.textContent = t("countsTemplate", {
-          k: block.keywords.length,
-          s: block.spoilerWords.length,
-          t: block.topicWords.length
-        });
-
-        const actions = document.createElement("div");
-        actions.className = "library-item-actions";
-
-        const loadBtn = document.createElement("button");
-        loadBtn.type = "button";
-        loadBtn.className = "ghost small-btn";
-        loadBtn.textContent = t("loadAndEdit");
-        loadBtn.addEventListener("click", () => loadFromLibrary(entry));
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger small-btn";
-        delBtn.textContent = t("delete");
-        delBtn.addEventListener("click", () => deleteFromLibrary(block.id));
-
-        actions.append(loadBtn, delBtn);
-        card.append(header, meta, actions);
-        listEl.appendChild(card);
-      });
-    }
 
     function resetToFreshFilter() {
       currentFilterState = {
@@ -3807,7 +3634,6 @@
       // Keep chip remove buttons localized to the active UI language
       ["keywords", "spoilerWords", "topicWords"].forEach((key) => renderChipList(key));
 
-      renderLibrary();
       updatePreviewAndValidation();
 
       const online = navigator.onLine;
@@ -3915,7 +3741,6 @@
       $("closePrivacyBtn").addEventListener("click", () => $("privacyDialog").close());
 
       initOfflineSupport();
-      renderLibrary();
       setListState("spoilerWords", getContextualSpoilerWords());
       updateCompletenessIndicators();
       updatePreviewAndValidation();

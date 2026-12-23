@@ -1,0 +1,75 @@
+Build ready-to-import NoLook spoiler filters for films, series, games, anime, books, music and events.
+
+[Open NoLook Filter Studio](NoLook_Filter_Studio.html)
+
+![NoLook Filter Studio](docs/images/filter-studio.png)
+
+NoLook Filter Studio helps you create a `.nolook` filter without typing every keyword by hand. Search for a title, review the suggested franchise terms, characters, actors and phrases, then export a filter that can be imported into NoLook.
+
+You can adjust the protection level, language packs and every generated list before downloading the finished file.
+
+## Features
+
+### Build keyword and spoiler lists
+
+Each filter contains three kinds of words:
+
+- **Keywords** always count as a match.
+- **Spoiler words** only count when the post also mentions one of your keywords or a related topic.
+- **Topic words** provide context for spoiler words, but don't hide anything by themselves.
+
+This makes it possible to catch vague spoiler posts without blocking every unrelated use of words such as "ending" or "leak".
+
+### Recognise media titles
+
+Search across public media databases and choose the correct result when several works share the same title. The app can use the selected work's metadata to suggest related terms and people.
+
+### Review before exporting
+
+Inspect and fine-tune the franchise terms, characters, actors, phrases and final NoLook lists before generating the file. Manual additions are kept when the filter is regenerated.
+
+### Save filters on your device
+
+Keep a local library of filters, reopen them later and export them again whenever you need them.
+
+## Platforms
+
+| Platform | Support |
+| --- | --- |
+| Windows | Open the HTML file in a modern browser |
+| macOS | Open the HTML file in a modern browser |
+| Linux | Open the HTML file in a modern browser |
+| Android | Open the HTML file in a modern browser |
+
+No installation or build step is required.
+
+## Download
+
+Download [`NoLook_Filter_Studio.html`](NoLook_Filter_Studio.html) and open it in your browser.
+
+## Privacy
+
+NoLook Filter Studio doesn't require an account. Saved filters stay on your device unless you export or share them yourself.
+
+Title searches may contact public metadata providers to identify the work and retrieve related terms.
+
+## Building from source
+
+NoLook Filter Studio is distributed as a single self-contained HTML file.
+
+### Project structure
+
+| File | Contents |
+| --- | --- |
+| `NoLook_Filter_Studio.html` | Complete application |
+| `docs/images/` | Repository images |
+
+## License
+
+This is an unofficial community tool and is not affiliated with NoLook.
+
+NoLook was created by [ItsZedK](https://github.com/ItsZedK/NoLook).
+
+## Support
+
+Found a bug or have a suggestion? Open an issue in this repository.

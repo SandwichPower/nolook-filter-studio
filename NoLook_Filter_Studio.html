@@ -1,0 +1,3914 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="Build, manage, and export ready-to-import NoLook spoiler filters for any film, series, game, anime, book, or album.">
+  <title>NoLook Filter Studio</title>
+  <link id="pwa-manifest" rel="manifest">
+  <link id="pwa-icon" rel="icon" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07110d;
+      --panel: #0d1d16;
+      --panel-2: #12271d;
+      --panel-3: #081711;
+      --text: #f4fff8;
+      --muted: #a9c4b5;
+      --green: #35e08a;
+      --green-hover: #62eda4;
+      --green-dark: #0d7a49;
+      --amber: #f6a21a;
+      --red: #ff6b6b;
+      --blue: #4dabf7;
+      --border: #234636;
+      --border-focus: #35e08a;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .42);
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(53, 224, 138, .16), transparent 34rem),
+        radial-gradient(circle at 0% 35%, rgba(246, 162, 26, .08), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 80px;
+    }
+
+    /* Top Navigation & Status Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.online .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .badge.offline .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ui-language {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ui-language select {
+      width: auto;
+      min-width: 150px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: .88rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .eyebrow, .step {
+      color: var(--green);
+      font-weight: 800;
+      letter-spacing: .14em;
+      font-size: .78rem;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 8vw, 6.4rem);
+      line-height: .9;
+      letter-spacing: -.05em;
+      margin: 10px 0 18px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 4px 0 0;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      letter-spacing: -.03em;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      letter-spacing: -.01em;
+    }
+
+    .lede {
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 1.6;
+      max-width: 660px;
+      margin: 0;
+    }
+
+    code {
+      color: var(--green);
+      background: rgba(53, 224, 138, .1);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: .92em;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, rgba(53, 224, 138, .16), rgba(13, 29, 22, .94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      transform: rotate(1.5deg);
+    }
+
+    .hero-card strong {
+      display: block;
+      font-size: 1.35rem;
+      letter-spacing: .06em;
+      margin-top: 24px;
+    }
+
+    .hero-card small { color: var(--muted); }
+
+    .blur-lines span {
+      display: block;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(244, 255, 248, .72);
+      filter: blur(5px);
+      margin: 12px 0;
+    }
+    .blur-lines span:nth-child(2) { width: 78%; }
+    .blur-lines span:nth-child(3) { width: 58%; }
+
+    /* Panels & Layout */
+    .panel, .note {
+      background: rgba(13, 29, 22, .92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 3.5vw, 34px);
+      box-shadow: var(--shadow);
+      margin: 22px 0;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-end;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .grid { display: grid; gap: 18px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-weight: 700;
+      font-size: .92rem;
+      margin: 0;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: .82rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel-3);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    textarea { resize: vertical; line-height: 1.5; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(53, 224, 138, .16);
+    }
+
+    /* Buttons */
+    button, .file-button {
+      border-radius: 999px;
+      padding: 12px 20px;
+      font: inherit;
+      font-size: .92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0;
+      transition: all .15s ease;
+      min-height: 44px;
+    }
+
+    button:focus-visible, .file-button:focus-within {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .primary {
+      background: var(--green);
+      color: #04140b;
+      border: 1px solid var(--green);
+    }
+    .primary:hover:not(:disabled) { background: var(--green-hover); }
+    .primary:disabled { opacity: .5; cursor: not-allowed; }
+
+    .ghost, .file-button {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .ghost:hover:not(:disabled), .file-button:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .danger {
+      background: rgba(255, 107, 107, .12);
+      color: var(--red);
+      border: 1px solid rgba(255, 107, 107, .35);
+    }
+    .danger:hover {
+      background: rgba(255, 107, 107, .22);
+      border-color: var(--red);
+    }
+
+    .small-btn {
+      padding: 7px 14px;
+      font-size: .82rem;
+      min-height: 34px;
+    }
+
+    .file-button input { display: none; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    /* Search & Disambiguation Cards */
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+    .search-row input { flex: 1; }
+
+    .recognition {
+      color: var(--green);
+      font-size: .88rem;
+      font-weight: 700;
+      min-height: 1.35em;
+      margin-top: 4px;
+    }
+    .recognition.searching { color: var(--muted); }
+    .recognition.warning { color: var(--amber); }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: .82rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .source-links:empty { display: none; }
+    .source-links a {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .source-links a:hover { border-color: var(--green); }
+
+    .candidates-box {
+      margin-top: 18px;
+      padding: 16px;
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .candidates-box[hidden] { display: none; }
+    .candidates-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: .88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .candidates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .candidate-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .candidate-card:hover {
+      border-color: var(--green);
+      background: var(--panel-2);
+    }
+    .candidate-card.selected {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(53, 224, 138, .25);
+    }
+    .candidate-title { font-weight: 800; font-size: .95rem; color: var(--text); }
+    .candidate-meta { font-size: .78rem; color: var(--green); font-weight: 700; }
+    .candidate-desc {
+      font-size: .8rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Categorized Intelligence Buckets */
+    .category-card {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .category-title {
+      font-size: .86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .category-badge {
+      font-size: .72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(53, 224, 138, .12);
+      color: var(--green);
+      font-weight: 700;
+    }
+    .category-badge.amber {
+      background: rgba(246, 162, 26, .14);
+      color: var(--amber);
+    }
+    .category-badge.red {
+      background: rgba(255, 107, 107, .14);
+      color: var(--red);
+    }
+    .category-badge.blue {
+      background: rgba(77, 171, 247, .14);
+      color: var(--blue);
+    }
+    .category-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    /* Interactive Token Chips & Editor */
+    .chip-editor {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 100%;
+    }
+    .chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip .tag-lang {
+      font-size: .68rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(0, 0, 0, .3);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 0 2px;
+      min-height: auto;
+      font-size: .95rem;
+      line-height: 1;
+    }
+    .chip button:hover { color: var(--red); }
+
+    .chip-add-row {
+      display: flex;
+      gap: 6px;
+    }
+    .chip-add-row input {
+      padding: 8px 12px;
+      font-size: .85rem;
+      border-radius: 999px;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Saved Library Drawer / Section */
+    .library-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .library-item {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .library-item-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .color-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .library-item-title {
+      font-weight: 800;
+      font-size: .98rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .library-item-meta {
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .library-item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Status & Validation */
+    .counts {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .9rem;
+    }
+
+    .status {
+      min-height: 1.5em;
+      color: var(--green);
+      font-weight: 700;
+      font-size: .92rem;
+      margin: 14px 0 0;
+    }
+    .status.error { color: var(--red); }
+
+    details { margin-top: 18px; }
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+    summary:hover { color: var(--green); }
+
+    pre {
+      overflow: auto;
+      background: #04100a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #c9f7dc;
+      font-size: .84rem;
+      max-height: 380px;
+    }
+
+    .note p, .note li { color: var(--muted); line-height: 1.65; font-size: .94rem; }
+    .note ul { padding-left: 20px; margin: 10px 0; }
+    a { color: var(--green); }
+
+    /* Modal Dialog for Confirmations / Provider Info */
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 520px;
+      width: calc(100% - 32px);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, .72);
+      backdrop-filter: blur(4px);
+    }
+
+    @media (max-width: 860px) {
+      .hero, .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+      .hero-card { transform: none; }
+      .section-heading { align-items: flex-start; }
+    }
+
+    [dir="rtl"] .hero, [dir="rtl"] .panel, [dir="rtl"] .note, [dir="rtl"] .candidate-card { text-align: right; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <!-- Top Navigation & Status Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="badge online" id="networkBadge" aria-live="polite">
+          <span class="dot"></span>
+          <span id="networkText" data-i18n="onlineStatus">Online · Live databases ready</span>
+        </span>
+        <button class="ghost small-btn" id="privacyBtn" type="button" data-i18n="privacyApis">Privacy & APIs</button>
+      </div>
+      <div class="topbar-right">
+        <label class="ui-language">
+          <span data-i18n="interfaceLanguage">Interface language</span>
+          <select id="uiLanguage" aria-label="Interface language"></select>
+        </label>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">SPOILER-FREE, BY SANDWICH</p>
+        <h1>NoLook<br>Filter Studio</h1>
+        <p class="lede" data-i18n="lede">Create a ready-to-import .nolook filter for any film, series, game, anime, book or album — powered by multi-database recognition and context-aware spoiler detection.</p>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="blur-lines"><span></span><span></span><span></span></div>
+        <strong data-i18n="blurred">SPOILER BLURRED</strong>
+        <small data-i18n="timelineSafe">Your timeline stays safe.</small>
+      </div>
+    </header>
+
+    <!-- STEP 01: MEDIA SEARCH & CONFIGURATION -->
+    <section class="panel" aria-labelledby="builder-title">
+      <div class="section-heading">
+        <div>
+          <p class="step" data-i18n="buildStep">01 · DISCOVER & CONFIGURE</p>
+          <h2 id="builder-title" data-i18n="avoiding">What are you avoiding?</h2>
+        </div>
+        <button class="ghost small-btn" id="resetStudioBtn" type="button" data-i18n="newEmptyFilter">New empty filter</button>
+      </div>
+
+      <div class="grid two">
+        <label>
+          <span data-i18n="type">Media Type</span>
+          <select id="mediaType">
+            <option value="film" data-i18n="film">Film</option>
+            <option value="series" data-i18n="series">Television Series / Season</option>
+            <option value="game" data-i18n="game">Video Game</option>
+            <option value="anime" data-i18n="anime">Anime</option>
+            <option value="manga" data-i18n="manga">Manga</option>
+            <option value="book" data-i18n="book">Book / Novel</option>
+            <option value="music" data-i18n="music">Music Album</option>
+            <option value="event" data-i18n="event">Sporting Event / Live</option>
+          </select>
+        </label>
+
+        <label>
+          <span><span data-i18n="title">Title</span> <span class="hint" data-i18n="scriptSupportHint">(supports English, Italian, 日本語, 한국어, العربية, Русский…)</span></span>
+          <div class="search-row">
+            <input id="title" autocomplete="off" list="titleSuggestions" data-i18n-placeholder="titlePlaceholder" placeholder="Enter title (e.g. Dune: Part Three, Severance, Elden Ring)…">
+            <button class="primary" id="searchBtn" type="button" data-i18n="search">Search</button>
+          </div>
+          <datalist id="titleSuggestions"></datalist>
+          <span class="recognition" id="recognition" role="status" aria-live="polite"></span>
+          <span class="source-links" id="sourceLinks"></span>
+        </label>
+      </div>
+
+      <!-- Disambiguation / Match Selection Screen -->
+      <div class="candidates-box" id="candidatesBox" hidden>
+        <div class="candidates-header">
+          <span id="candidatesTitle" data-i18n="multipleMatches">Multiple matches found — select the exact entry:</span>
+          <button class="ghost small-btn" id="closeCandidatesBtn" type="button" data-i18n="dismiss">Dismiss</button>
+        </div>
+        <div class="candidates-grid" id="candidatesGrid"></div>
+      </div>
+
+      <div class="grid four" style="margin-top: 18px;">
+        <label>
+          <span data-i18n="blockName">Block name</span>
+          <input id="blockName" autocomplete="off" data-i18n-placeholder="blockNamePlaceholder" placeholder="e.g. Severance S2">
+        </label>
+
+        <label>
+          <span data-i18n="protection">Protection profile</span>
+          <select id="strength">
+            <option value="bunker" data-i18n="bunker">Bunker — maximum coverage</option>
+            <option value="balanced" data-i18n="balanced">Balanced — high precision</option>
+          </select>
+        </label>
+
+        <label>
+          <span data-i18n="languagePack">Spoiler language pack</span>
+          <select id="language"></select>
+        </label>
+
+        <label>
+          <span data-i18n="colour">Block colour</span>
+          <select id="color">
+            <option value="teal" data-i18n="teal">Teal</option>
+            <option value="green" data-i18n="green">Green</option>
+            <option value="purple" data-i18n="purple">Purple</option>
+            <option value="orange" data-i18n="orange">Orange</option>
+            <option value="red" data-i18n="red">Red</option>
+            <option value="blue" data-i18n="blue">Blue</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="generate" type="button" data-i18n="generate">Rebuild filter from metadata</button>
+        <button class="ghost" id="enrichBtn" type="button" data-i18n="enrichMetadata">Enrich missing metadata</button>
+      </div>
+    </section>
+
+    <!-- STEP 02: INTELLIGENCE ENGINE CATEGORIES -->
+    <section class="panel" aria-labelledby="intelligence-title">
+      <div class="section-heading">
+        <div>
+          <p class="step" data-i18n="intelligenceStep">02 · SPOILER DETECTION ENGINE</p>
+          <h2 id="intelligence-title" data-i18n="categorisedMetadata">Categorised metadata & entities</h2>
+        </div>
+        <span class="hint" data-i18n="categoryAutoUpdateHint">Edit any category below; changes automatically update the NoLook filter.</span>
+      </div>
+
+      <div class="grid two">
+        <div class="category-card">
+          <div class="category-header">
+            <span class="category-title" data-i18n="catATitle">A. Media Identification & Multilingual Titles</span>
+            <span class="category-badge" id="completenessA" data-i18n="compUnavailable">Unavailable</span>
+          </div>
+          <span class="hint" data-i18n="catAHint">Original title, international titles, abbreviations, franchise & sequels (one per line)</span>
+          <textarea id="catIdentification" rows="5"></textarea>
+          <div class="category-meta-bar" id="sourcesA"></div>
+        </div>
+
+        <div class="category-card">
+          <div class="category-header">
+            <span class="category-title" data-i18n="catBTitle">B. Characters, Aliases & Cast</span>
+            <span class="category-badge" id="completenessB" data-i18n="compUnavailable">Unavailable</span>
+          </div>
+          <span class="hint" data-i18n="catBHint">Main/supporting characters, surnames, aliases, voice actors & performers (one per line)</span>
+          <textarea id="catCharacters" rows="5"></textarea>
+          <div class="category-meta-bar" id="sourcesB"></div>
+        </div>
+
+        <div class="category-card">
+          <div class="category-header">
+            <span class="category-title" data-i18n="catCTitle">C. Important Terminology & Lore</span>
+            <span class="category-badge" id="completenessC" data-i18n="compUnavailable">Unavailable</span>
+          </div>
+          <span class="hint" data-i18n="catCHint">Locations, organisations, factions, creatures, key objects & concepts (one per line)</span>
+          <textarea id="catTerminology" rows="5"></textarea>
+          <div class="category-meta-bar" id="sourcesC"></div>
+        </div>
+
+        <div class="category-card">
+          <div class="category-header">
+            <span class="category-title" data-i18n="catDTitle">D. Custom User Keywords</span>
+            <span class="category-badge amber" id="completenessD" data-i18n="badgeAlwaysBlur">Always Blur</span>
+          </div>
+          <span class="hint" data-i18n="catDHint">Personal terms, episode titles, fan theories or specific phrases you want blurred (one per line)</span>
+          <textarea id="catCustom" rows="5" data-i18n-placeholder="catDPlaceholder" placeholder="Add your own terms here…"></textarea>
+          <div class="category-meta-bar" id="sourcesD"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 03: REVIEW, EDIT & EXPORT -->
+    <section class="panel" aria-labelledby="review-title">
+      <div class="section-heading">
+        <div>
+          <p class="step" data-i18n="reviewStep">03 · REVIEW & EXPORT</p>
+          <h2 id="review-title" data-i18n="review">Inspect & fine-tune NoLook lists</h2>
+        </div>
+        <div class="view-toggle">
+          <p class="counts" id="counts" aria-live="polite"></p>
+          <button class="ghost small-btn" id="toggleEditorMode" type="button" data-i18n="switchBulkMode">Switch to Bulk Text Mode</button>
+        </div>
+      </div>
+
+      <!-- Visual Chip Mode -->
+      <div class="grid three" id="chipEditorGrid">
+        <div class="chip-editor">
+          <div class="category-header">
+            <span class="category-title" data-i18n="keywords">Keywords</span>
+            <span class="hint" data-i18n="alwaysBlur">always blur</span>
+          </div>
+          <div class="chip-list" id="chipsKeywords"></div>
+          <div class="chip-add-row">
+            <input type="text" id="addKeywordInput" data-i18n-placeholder="addKeywordPlaceholder" placeholder="Add keyword…">
+            <button class="ghost small-btn" type="button" data-add-target="keywords" data-i18n="add">Add</button>
+          </div>
+        </div>
+
+        <div class="chip-editor">
+          <div class="category-header">
+            <span class="category-title" data-i18n="spoilerWords">Spoiler words</span>
+            <span class="hint" data-i18n="needContext">need context</span>
+          </div>
+          <div class="chip-list" id="chipsSpoilerWords"></div>
+          <div class="chip-add-row">
+            <input type="text" id="addSpoilerInput" data-i18n-placeholder="addSpoilerPlaceholder" placeholder="Add contextual trigger…">
+            <button class="ghost small-btn" type="button" data-add-target="spoilerWords" data-i18n="add">Add</button>
+          </div>
+        </div>
+
+        <div class="chip-editor">
+          <div class="category-header">
+            <span class="category-title" data-i18n="topicWords">Topic words</span>
+            <span class="hint" data-i18n="provideContext">provide context</span>
+          </div>
+          <div class="chip-list" id="chipsTopicWords"></div>
+          <div class="chip-add-row">
+            <input type="text" id="addTopicInput" data-i18n-placeholder="addTopicPlaceholder" placeholder="Add topic context…">
+            <button class="ghost small-btn" type="button" data-add-target="topicWords" data-i18n="add">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Textarea Mode (Hidden by default, synced with chips) -->
+      <div class="grid three" id="textEditorGrid" hidden>
+        <label>
+          <span><span data-i18n="keywords">Keywords</span> <span class="hint" data-i18n="alwaysBlur">always blur</span></span>
+          <textarea id="keywords" rows="12"></textarea>
+        </label>
+        <label>
+          <span><span data-i18n="spoilerWords">Spoiler words</span> <span class="hint" data-i18n="needContext">need context</span></span>
+          <textarea id="spoilerWords" rows="12"></textarea>
+        </label>
+        <label>
+          <span><span data-i18n="topicWords">Topic words</span> <span class="hint" data-i18n="provideContext">provide context</span></span>
+          <textarea id="topicWords" rows="12"></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="download" type="button" data-i18n="download">Download .nolook</button>
+        <button class="ghost" id="saveLocalBtn" type="button" data-i18n="saveLocal">Save to Browser Library</button>
+        <button class="ghost" id="copyJson" type="button" data-i18n="copyJson">Copy JSON</button>
+        <label class="file-button">
+          <span data-i18n="import">Import .nolook</span>
+          <input id="importFile" type="file" accept=".nolook,application/json">
+        </label>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <details>
+        <summary data-i18n="previewJson">Preview & validate exported .nolook JSON</summary>
+        <pre id="preview"></pre>
+      </details>
+    </section>
+
+    <!-- STEP 04: OFFLINE FILTER LIBRARY -->
+    <section class="panel" aria-labelledby="library-title">
+      <div class="section-heading">
+        <div>
+          <p class="step" data-i18n="libraryStep">04 · LOCAL FILTER LIBRARY (OFFLINE READY)</p>
+          <h2 id="library-title" data-i18n="savedFiltersTitle">Saved filters on this device</h2>
+        </div>
+        <span class="hint" id="libraryCount">0 saved filters</span>
+      </div>
+      <div class="library-list" id="libraryList"></div>
+    </section>
+
+    <!-- Documentation & Architecture Notes -->
+    <section class="note">
+      <h2 data-i18n="howItWorks">How NoLook Filter Studio works</h2>
+      <p data-i18n="howText">Keywords blur matching posts immediately. Spoiler words only trigger when a topic word appears nearby, catching vague plot reveals without hiding everyday unrelated posts.</p>
+      <ul>
+        <li data-i18n="noteArch">Free Metadata Architecture (€0/month): Queries public CORS-enabled endpoints directly from your browser with local response caching and graceful fallback across Wikidata, TVmaze (TV series & cast), AniList (anime & manga), Open Library (books), MusicBrainz (albums & artists), and Wikipedia.</li>
+        <li data-i18n="noteScript">Translation & Script Integrity: Preserves original Unicode scripts (Latin, Japanese, Korean, Chinese, Cyrillic, Arabic) without destructive ASCII stripping. Distinguishes official/metadata titles from contextual language packs.</li>
+        <li data-i18n="noteOffline">Offline Support: Saved filters and the editor remain fully functional offline via localStorage and Service Worker caching. Live database searches require an active internet connection.</li>
+      </ul>
+      <p><span data-i18n="createdBy">NoLook was created by</span> <a href="https://github.com/ItsZedK" target="_blank" rel="noopener">ItsZedK</a>. <span data-i18n="disclaimer">This is an unofficial community tool and is not affiliated with NoLook.</span></p>
+    </section>
+  </main>
+
+  <!-- Privacy & Data Sources Dialog -->
+  <dialog id="privacyDialog">
+    <h3 data-i18n="privacyModalTitle">Privacy, Data Sources & Free-Tier Limits</h3>
+    <p class="hint" style="margin-bottom: 12px;" data-i18n="privacyModalIntro">NoLook Filter Studio runs 100% locally in your browser with zero tracking, no accounts, and a €0/month operating budget.</p>
+    <ul style="color: var(--muted); font-size: .88rem; padding-left: 18px; line-height: 1.6;">
+      <li data-i18n="privacyItem1">What is sent externally: Only the search query you type is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).</li>
+      <li data-i18n="privacyItem2">Local storage: Your saved filters, custom edits, and UI preferences are stored exclusively in your browser's local storage.</li>
+      <li data-i18n="privacyItem3">Free API limits: Public APIs enforce rate limits. Results are cached in memory during your session to keep requests fast and respectful.</li>
+    </ul>
+    <div class="actions" style="justify-content: flex-end;">
+      <button class="primary small-btn" id="closePrivacyBtn" type="button" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+
+    /* =========================================================================
+       1. MULTILINGUAL CONTEXTUAL DICTIONARIES & UI TRANSLATIONS
+       ========================================================================= */
+    const languagePacks = {
+      en: {
+        name: "English",
+        balanced: ["spoil*", "leak*", "ending", "finale", "post-credit", "post credit", "cameo", "dies", "died", "killed", "plot twist", "betray*"],
+        bunker: ["deaths", "death scene", "surprise", "returns", "resurrect*", "true identity", "final battle", "ending explained", "leaked", "epilogue", "sacrifice*", "cliffhanger"]
+      },
+      it: {
+        name: "Italiano",
+        balanced: ["spoil*", "leak*", "finale", "fine", "post-credit", "post credit", "cameo", "muore", "morto", "ucciso", "colpo di scena", "tradimento"],
+        bunker: ["morti", "scena finale", "sorpresa", "ritorna", "vera identità", "battaglia finale", "spiegazione finale", "trapelato", "epilogo", "sacrificio"]
+      },
+      es: {
+        name: "Español",
+        balanced: ["spoil*", "filtración", "final", "desenlace", "postcréditos", "escena postcréditos", "cameo", "muere", "asesinado", "giro argumental", "traición"],
+        bunker: ["muertes", "sorpresa", "regresa", "verdadera identidad", "batalla final", "final explicado", "filtrado", "epílogo", "sacrificio"]
+      },
+      fr: {
+        name: "Français",
+        balanced: ["spoil*", "fuite", "fin", "finale", "post-générique", "scène post-générique", "caméo", "meurt", "tué", "rebondissement", "trahison"],
+        bunker: ["morts", "surprise", "retourne", "vraie identité", "bataille finale", "fin expliquée", "épilogue", "sacrifice"]
+      },
+      de: {
+        name: "Deutsch",
+        balanced: ["spoil*", "leak*", "ende", "finale", "post-credit", "abspannszene", "cameo", "stirbt", "getötet", "plottwist", "verrat"],
+        bunker: ["tode", "überraschung", "kehrt zurück", "wahre identität", "endkampf", "ende erklärt", "epilog", "opfer"]
+      },
+      pt: {
+        name: "Português",
+        balanced: ["spoil*", "vazamento", "final", "desfecho", "pós-créditos", "cena pós-créditos", "cameo", "morre", "morto", "reviravolta", "traição"],
+        bunker: ["mortes", "surpresa", "retorna", "verdadeira identidade", "batalha final", "final explicado", "epílogo", "sacrifício"]
+      },
+      ru: {
+        name: "Русский",
+        balanced: ["спойлер*", "утечк*", "финал", "концовк*", "после титров", "камео", "умирает", "убит", "сюжетный поворот", "предательство"],
+        bunker: ["смерт*", "сюрприз", "возвращается", "настоящая личность", "финальная битва", "объяснение концовки", "эпилог"]
+      },
+      ar: {
+        name: "العربية",
+        balanced: ["حرق*", "تسريب", "النهاية", "الختام", "بعد النهاية", "ظهور مفاجئ", "يموت", "قُتل", "انقلاب في الحبكة", "خيانة"],
+        bunker: ["وفيات", "مفاجأة", "يعود", "الهوية الحقيقية", "المعركة الأخيرة", "شرح النهاية"]
+      },
+      ja: {
+        name: "日本語",
+        balanced: ["ネタバレ*", "リーク*", "結末", "最終回", "ポストクレジット", "カメオ", "死ぬ", "死亡", "殺される", "どんでん返し", "裏切り"],
+        bunker: ["サプライズ", "復帰", "正体", "最終決戦", "ラストシーン", "犠牲", "黒幕"]
+      },
+      ko: {
+        name: "한국어",
+        balanced: ["스포일러*", "유출*", "결말", "최종화", "쿠키 영상", "카메오", "죽는다", "사망", "살해", "반전", "배신"],
+        bunker: ["서프라이즈", "복귀", "정체", "최종 결전", "결말 해석", "희생", "흑막"]
+      },
+      "zh-Hans": {
+        name: "中文（简体）",
+        balanced: ["剧透*", "泄露*", "结局", "大结局", "彩蛋", "片尾彩蛋", "客串", "死亡", "死了", "被杀", "反转", "背叛"],
+        bunker: ["惊喜", "回归", "真实身份", "最终决战", "结局解析", "牺牲", "幕后黑手"]
+      },
+      "zh-Hant": {
+        name: "中文（繁體）",
+        balanced: ["劇透*", "洩露*", "結局", "大結局", "彩蛋", "片尾彩蛋", "客串", "死亡", "死了", "被殺", "反轉", "背叛"],
+        bunker: ["驚喜", "回歸", "真實身份", "最終決戰", "結局解析", "犧牲", "幕後黑手"]
+      },
+      nl: {
+        name: "Nederlands",
+        balanced: ["spoil*", "lek*", "einde", "finale", "post-credit", "cameo", "sterft", "gedood", "plottwist", "verraad"],
+        bunker: ["doden", "verrassing", "keert terug", "ware identiteit", "eindgevecht"]
+      },
+      pl: {
+        name: "Polski",
+        balanced: ["spoil*", "wyciek", "zakończenie", "finał", "po napisach", "cameo", "umiera", "zabity", "zwrot akcji", "zdrada"],
+        bunker: ["śmierci", "niespodzianka", "wraca", "prawdziwa tożsamość", "ostateczna bitwa"]
+      },
+      tr: {
+        name: "Türkçe",
+        balanced: ["spoil*", "sızıntı", "final", "son", "jenerik sonrası", "cameo", "ölüyor", "öldürüldü", "ters köşe", "ihanet"],
+        bunker: ["ölümler", "sürpriz", "geri dönüyor", "gerçek kimliği", "son savaş"]
+      },
+      hi: {
+        name: "हिन्दी",
+        balanced: ["स्पॉइलर*", "लीक*", "अंत", "फिनाले", "पोस्ट-क्रेडिट", "कैमियो", "मरता है", "मारा गया", "प्लॉट ट्विस्ट", "धोखा"],
+        bunker: ["मौतें", "सरप्राइज़", "वापस आता है", "असली पहचान", "अंतिम लड़ाई"]
+      }
+    };
+
+    const uiTranslations = {
+      en: {
+        name: "English",
+        onlineStatus: "Online · Live databases ready",
+        offlineStatus: "Offline · Saved library & editor active (live search unavailable)",
+        privacyApis: "Privacy & APIs",
+        interfaceLanguage: "Interface language",
+        eyebrow: "SPOILER-FREE, BY SANDWICH",
+        lede: "Create a ready-to-import .nolook filter for any film, series, game, anime, book or album — powered by multi-database recognition and context-aware spoiler detection.",
+        blurred: "SPOILER BLURRED",
+        timelineSafe: "Your timeline stays safe.",
+        buildStep: "01 · DISCOVER & CONFIGURE",
+        avoiding: "What are you avoiding?",
+        newEmptyFilter: "New empty filter",
+        type: "Media Type",
+        film: "Film",
+        series: "Television Series / Season",
+        game: "Video Game",
+        anime: "Anime",
+        manga: "Manga",
+        book: "Book / Novel",
+        music: "Music Album",
+        event: "Sporting Event / Live",
+        title: "Title",
+        scriptSupportHint: "(supports English, Italian, 日本語, 한국어, العربية, Русский…)",
+        titlePlaceholder: "Enter title (e.g. Dune: Part Three, Severance, Elden Ring)…",
+        search: "Search",
+        multipleMatches: "Multiple matches found — select the exact entry:",
+        dismiss: "Dismiss",
+        blockName: "Block name",
+        blockNamePlaceholder: "e.g. Severance S2",
+        protection: "Protection profile",
+        bunker: "Bunker — maximum coverage",
+        balanced: "Balanced — high precision",
+        languagePack: "Spoiler language pack",
+        colour: "Block colour",
+        teal: "Teal",
+        green: "Green",
+        purple: "Purple",
+        orange: "Orange",
+        red: "Red",
+        blue: "Blue",
+        generate: "Rebuild filter from metadata",
+        enrichMetadata: "Enrich missing metadata",
+        compComplete: "Complete",
+        compPartial: "Partial",
+        compLimited: "Limited",
+        compUnavailable: "Unavailable",
+        sourceManual: "User-edited",
+        sourceVerified: "Verified metadata",
+        intelligenceStep: "02 · SPOILER DETECTION ENGINE",
+        categorisedMetadata: "Categorised metadata & entities",
+        categoryAutoUpdateHint: "Edit any category below; changes automatically update the NoLook filter.",
+        catATitle: "A. Media Identification & Multilingual Titles",
+        badgeOfficial: "Official & Metadata",
+        catAHint: "Original title, international titles, abbreviations, franchise & sequels (one per line)",
+        catBTitle: "B. Characters, Aliases & Cast",
+        badgeEntities: "Entities",
+        catBHint: "Main/supporting characters, surnames, aliases, voice actors & performers (one per line)",
+        catCTitle: "C. Important Terminology & Lore",
+        badgeWorldbuilding: "Worldbuilding",
+        catCHint: "Locations, organisations, factions, creatures, key objects & concepts (one per line)",
+        catDTitle: "D. Custom User Keywords",
+        badgeAlwaysBlur: "Always Blur",
+        catDHint: "Personal terms, episode titles, fan theories or specific phrases you want blurred (one per line)",
+        catDPlaceholder: "Add your own terms here…",
+        reviewStep: "03 · REVIEW & EXPORT",
+        review: "Inspect & fine-tune NoLook lists",
+        switchBulkMode: "Switch to Bulk Text Mode",
+        switchChipMode: "Switch to Interactive Chips",
+        keywords: "Keywords",
+        alwaysBlur: "always blur",
+        addKeywordPlaceholder: "Add keyword…",
+        spoilerWords: "Spoiler words",
+        needContext: "need context",
+        addSpoilerPlaceholder: "Add contextual trigger…",
+        topicWords: "Topic words",
+        provideContext: "provide context",
+        addTopicPlaceholder: "Add topic context…",
+        add: "Add",
+        download: "Download .nolook",
+        saveLocal: "Save to Browser Library",
+        copyJson: "Copy JSON",
+        import: "Import .nolook",
+        previewJson: "Preview & validate exported .nolook JSON",
+        libraryStep: "04 · LOCAL FILTER LIBRARY (OFFLINE READY)",
+        savedFiltersTitle: "Saved filters on this device",
+        savedFiltersCount: "{count} saved filters",
+        savedFilterSingle: "1 saved filter",
+        noSavedFilters: "No saved filters yet. Generate or import a filter and click \"Save to Browser Library\" to store it for offline editing.",
+        loadAndEdit: "Load & Edit",
+        delete: "Delete",
+        howItWorks: "How NoLook Filter Studio works",
+        howText: "Keywords blur matching posts immediately. Spoiler words only trigger when a topic word appears nearby, catching vague plot reveals without hiding everyday unrelated posts.",
+        noteArch: "Free Metadata Architecture (€0/month): Queries public CORS-enabled endpoints directly from your browser with local response caching and graceful fallback across Wikidata, TVmaze (TV series & cast), AniList (anime & manga), Open Library (books), MusicBrainz (albums & artists), and Wikipedia.",
+        noteScript: "Translation & Script Integrity: Preserves original Unicode scripts (Latin, Japanese, Korean, Chinese, Cyrillic, Arabic) without destructive ASCII stripping. Distinguishes official/metadata titles from contextual language packs.",
+        noteOffline: "Offline Support: Saved filters and the editor remain fully functional offline via localStorage and Service Worker caching. Live database searches require an active internet connection.",
+        createdBy: "NoLook was created by",
+        disclaimer: "This is an unofficial community tool and is not affiliated with NoLook.",
+        allLanguages: "All included languages (Global)",
+        englishItalian: "English + Italiano (Default)",
+        privacyModalTitle: "Privacy, Data Sources & Free-Tier Limits",
+        privacyModalIntro: "NoLook Filter Studio runs 100% locally in your browser with zero tracking, no accounts, and a €0/month operating budget.",
+        privacyItem1: "What is sent externally: Only the search query you type is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        privacyItem2: "Local storage: Your saved filters, custom edits, and UI preferences are stored exclusively in your browser's local storage.",
+        privacyItem3: "Free API limits: Public APIs enforce rate limits. Results are cached in memory during your session to keep requests fast and respectful.",
+        close: "Close",
+        countsTemplate: "{k} keywords · {s} spoiler words · {t} topic words",
+        statusReady: "Ready. Search a title or enter your own terms below.",
+        statusUpdated: "Filter updated from categorised metadata.",
+        statusFresh: "Started a fresh filter with a new unique identifier.",
+        statusSearching: "Searching public metadata databases…",
+        statusMinChars: "Enter at least 2 characters to search public databases.",
+        statusNoMatch: "No exact database match found — generated deterministic title variants. Add characters manually if desired.",
+        statusAmbiguous: "Found {count} plausible matches — please confirm the exact entry below.",
+        statusRetrieving: "Retrieving full metadata for \"{title}\" via {provider}…",
+        statusMatched: "✓ Matched: {title} via {provider}",
+        statusExported: "✓ Exported {file} — ready to import into NoLook.",
+        statusCopied: "✓ Valid .nolook JSON copied to clipboard.",
+        statusSaved: "✓ Saved \"{name}\" to your offline browser library.",
+        statusLoaded: "✓ Loaded \"{name}\" from local library.",
+        statusDeleted: "Removed filter from browser library."
+      },
+      it: {
+        name: "Italiano",
+        onlineStatus: "Online · Database live pronti",
+        offlineStatus: "Offline · Libreria salvata ed editor attivi (ricerca live non disponibile)",
+        privacyApis: "Privacy e API",
+        interfaceLanguage: "Lingua interfaccia",
+        eyebrow: "SPOILER-FREE, BY SANDWICH",
+        lede: "Crea un filtro .nolook pronto da importare per qualsiasi film, serie, gioco, anime, libro o album, con riconoscimento multi-database e rilevamento contestuale.",
+        blurred: "SPOILER SFOCATO",
+        timelineSafe: "La tua timeline resta al sicuro.",
+        buildStep: "01 · SCOPRI E CONFIGURA",
+        avoiding: "Cosa stai evitando?",
+        newEmptyFilter: "Nuovo filtro vuoto",
+        type: "Tipo di media",
+        film: "Film",
+        series: "Serie TV / Stagione",
+        game: "Videogioco",
+        anime: "Anime",
+        manga: "Manga",
+        book: "Libro / Romanzo",
+        music: "Album musicale",
+        event: "Evento sportivo / Live",
+        title: "Titolo",
+        scriptSupportHint: "(supporta Italiano, English, 日本語, 한국어, العربية, Русский…)",
+        titlePlaceholder: "Inserisci titolo (es. Dune: Parte Tre, Scissione, Elden Ring)…",
+        search: "Cerca",
+        multipleMatches: "Trovati più risultati — seleziona la voce esatta:",
+        dismiss: "Chiudi",
+        blockName: "Nome blocco",
+        blockNamePlaceholder: "es. Scissione S2",
+        protection: "Profilo di protezione",
+        bunker: "Bunker — copertura massima",
+        balanced: "Bilanciato — alta precisione",
+        languagePack: "Pacchetto lingua spoiler",
+        colour: "Colore blocco",
+        teal: "Verde acqua",
+        green: "Verde",
+        purple: "Viola",
+        orange: "Arancione",
+        red: "Rosso",
+        blue: "Blu",
+        generate: "Rigenera filtro dai metadati",
+        enrichMetadata: "Arricchisci metadati mancanti",
+        compComplete: "Completa",
+        compPartial: "Parziale",
+        compLimited: "Limitata",
+        compUnavailable: "Non disponibile",
+        sourceManual: "Modificato dall'utente",
+        sourceVerified: "Metadati verificati",
+        intelligenceStep: "02 · MOTORE DI RILEVAMENTO SPOILER",
+        categorisedMetadata: "Metadati ed entità categorizzati",
+        categoryAutoUpdateHint: "Modifica qualsiasi categoria qui sotto; le modifiche aggiornano automaticamente il filtro NoLook.",
+        catATitle: "A. Identificazione Media e Titoli Multilingua",
+        badgeOfficial: "Ufficiale e Metadati",
+        catAHint: "Titolo originale, titoli internazionali, abbreviazioni, franchise e sequel (uno per riga)",
+        catBTitle: "B. Personaggi, Alias e Cast",
+        badgeEntities: "Entità",
+        catBHint: "Personaggi principali/secondari, cognomi, alias, doppiatori e attori (uno per riga)",
+        catCTitle: "C. Terminologia Importante e Lore",
+        badgeWorldbuilding: "Worldbuilding",
+        catCHint: "Luoghi, organizzazioni, fazioni, creature, oggetti chiave e concetti (uno per riga)",
+        catDTitle: "D. Parole Chiave Personalizzate",
+        badgeAlwaysBlur: "Sfoca sempre",
+        catDHint: "Termini personali, titoli episodi, teorie o frasi specifiche da sfocare (uno per riga)",
+        catDPlaceholder: "Aggiungi qui i tuoi termini…",
+        reviewStep: "03 · CONTROLLA ED ESPORTA",
+        review: "Ispeziona e rifinisci le liste NoLook",
+        switchBulkMode: "Passa a modalità testo",
+        switchChipMode: "Passa a tag interattivi",
+        keywords: "Parole chiave",
+        alwaysBlur: "sfoca sempre",
+        addKeywordPlaceholder: "Aggiungi parola chiave…",
+        spoilerWords: "Parole spoiler",
+        needContext: "serve contesto",
+        addSpoilerPlaceholder: "Aggiungi trigger contestuale…",
+        topicWords: "Parole argomento",
+        provideContext: "danno contesto",
+        addTopicPlaceholder: "Aggiungi argomento di contesto…",
+        add: "Aggiungi",
+        download: "Scarica .nolook",
+        saveLocal: "Salva nella libreria browser",
+        copyJson: "Copia JSON",
+        import: "Importa .nolook",
+        previewJson: "Anteprima e convalida JSON .nolook",
+        libraryStep: "04 · LIBRERIA LOCALE FILTRI (PRONTA OFFLINE)",
+        savedFiltersTitle: "Filtri salvati su questo dispositivo",
+        savedFiltersCount: "{count} filtri salvati",
+        savedFilterSingle: "1 filtro salvato",
+        noSavedFilters: "Nessun filtro salvato. Genera o importa un filtro e clicca su \"Salva nella libreria browser\" per conservarlo offline.",
+        loadAndEdit: "Carica e modifica",
+        delete: "Elimina",
+        howItWorks: "Come funziona NoLook Filter Studio",
+        howText: "Le parole chiave sfocano subito i post corrispondenti. Le parole spoiler si attivano solo vicino a una parola argomento, intercettando gli spoiler vaghi senza nascondere post non correlati.",
+        noteArch: "Architettura Metadati Gratuita (0 €/mese): Interroga endpoint pubblici CORS direttamente dal browser con cache locale su Wikidata, TVmaze (serie TV e cast), AniList (anime e manga), Open Library (libri), MusicBrainz (album e artisti) e Wikipedia.",
+        noteScript: "Integrità Traduzioni e Scritture: Mantiene gli alfabeti Unicode originali (latino, giapponese, coreano, cinese, cirillico, arabo) senza rimuovere caratteri non ASCII.",
+        noteOffline: "Supporto Offline: I filtri salvati e l'editor restano completamente utilizzabili offline tramite localStorage e Service Worker. Le ricerche online richiedono connessione internet.",
+        createdBy: "NoLook è stato creato da",
+        disclaimer: "Questo è uno strumento community non ufficiale e non è affiliato a NoLook.",
+        allLanguages: "Tutte le lingue incluse (Globale)",
+        englishItalian: "English + Italiano (Predefinito)",
+        privacyModalTitle: "Privacy, Fonti Dati e Limiti Gratuiti",
+        privacyModalIntro: "NoLook Filter Studio funziona al 100% localmente nel tuo browser senza tracciamento, senza account e con budget 0 €/mese.",
+        privacyItem1: "Cosa viene inviato all'esterno: Solo il titolo cercato viene inviato direttamente alle API pubbliche (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        privacyItem2: "Archiviazione locale: I filtri salvati, le modifiche e le preferenze restano esclusivamente nella memoria locale del tuo browser.",
+        privacyItem3: "Limiti API gratuite: Le API pubbliche applicano limiti di frequenza. I risultati vengono memorizzati in cache durante la sessione.",
+        close: "Chiudi",
+        countsTemplate: "{k} parole chiave · {s} parole spoiler · {t} parole argomento",
+        statusReady: "Pronto. Cerca un titolo o inserisci i tuoi termini qui sotto.",
+        statusUpdated: "Filtro aggiornato dai metadati categorizzati.",
+        statusFresh: "Avviato un nuovo filtro con un nuovo identificativo univoco.",
+        statusSearching: "Ricerca nei database pubblici di metadati…",
+        statusMinChars: "Inserisci almeno 2 caratteri per cercare nei database pubblici.",
+        statusNoMatch: "Nessuna corrispondenza esatta trovata — generate varianti del titolo. Aggiungi i personaggi manualmente se lo desideri.",
+        statusAmbiguous: "Trovate {count} corrispondenze plausibili — conferma la voce esatta qui sotto.",
+        statusRetrieving: "Recupero metadati completi per \"{title}\" tramite {provider}…",
+        statusMatched: "✓ Riconosciuto: {title} tramite {provider}",
+        statusExported: "✓ Esportato {file} — pronto da importare in NoLook.",
+        statusCopied: "✓ JSON .nolook valido copiato negli appunti.",
+        statusSaved: "✓ Salvato \"{name}\" nella libreria locale del browser.",
+        statusLoaded: "✓ Caricato \"{name}\" dalla libreria locale.",
+        statusDeleted: "Filtro rimosso dalla libreria del browser."
+      },
+      es: {
+        name: "Español",
+        onlineStatus: "En línea · Bases de datos listas",
+        offlineStatus: "Sin conexión · Biblioteca y editor activos",
+        privacyApis: "Privacidad y API",
+        interfaceLanguage: "Idioma de interfaz",
+        eyebrow: "SIN SPOILERS, BY SANDWICH",
+        lede: "Crea un filtro .nolook listo para importar para películas, series, juegos, anime, libros o álbumes con reconocimiento multi-base de datos.",
+        blurred: "SPOILER OCULTO",
+        timelineSafe: "Tu línea de tiempo está a salvo.",
+        buildStep: "01 · DESCUBRIR Y CONFIGURAR",
+        avoiding: "¿Qué estás evitando?",
+        newEmptyFilter: "Nuevo filtro vacío",
+        type: "Tipo de medio",
+        film: "Película",
+        series: "Serie / Temporada",
+        game: "Videojuego",
+        anime: "Anime",
+        manga: "Manga",
+        book: "Libro / Novela",
+        music: "Álbum musical",
+        event: "Evento deportivo / En vivo",
+        title: "Título",
+        scriptSupportHint: "(soporta Español, English, 日本語, 한국어, العربية, Русский…)",
+        titlePlaceholder: "Escribe un título…",
+        search: "Buscar",
+        multipleMatches: "Se encontraron varias coincidencias — selecciona la exacta:",
+        dismiss: "Cerrar",
+        blockName: "Nombre del bloque",
+        blockNamePlaceholder: "ej. Severance T2",
+        protection: "Perfil de protección",
+        bunker: "Búnker — máxima cobertura",
+        balanced: "Equilibrado — alta precisión",
+        languagePack: "Paquete de idioma",
+        colour: "Color del bloque",
+        teal: "Verde azulado",
+        green: "Verde",
+        purple: "Morado",
+        orange: "Naranja",
+        red: "Rojo",
+        blue: "Azul",
+        generate: "Regenerar filtro",
+        intelligenceStep: "02 · MOTOR DE DETECCIÓN DE SPOILERS",
+        categorisedMetadata: "Metadatos y entidades categorizados",
+        categoryAutoUpdateHint: "Edita cualquier categoría abajo; los cambios actualizan el filtro automáticamente.",
+        catATitle: "A. Identificación y Títulos Multilingües",
+        badgeOfficial: "Oficial y Metadatos",
+        catAHint: "Título original, títulos internacionales, abreviaturas y secuelas (uno por línea)",
+        catBTitle: "B. Personajes, Alias y Reparto",
+        badgeEntities: "Entidades",
+        catBHint: "Personajes principales/secundarios, apellidos, alias y actores (uno por línea)",
+        catCTitle: "C. Terminología Importante y Lore",
+        badgeWorldbuilding: "Universo",
+        catCHint: "Lugares, organizaciones, facciones, criaturas y objetos clave (uno por línea)",
+        catDTitle: "D. Palabras Clave Personalizadas",
+        badgeAlwaysBlur: "Ocultar siempre",
+        catDHint: "Términos personales, títulos de episodios o teorías (uno por línea)",
+        catDPlaceholder: "Añade tus propios términos aquí…",
+        reviewStep: "03 · REVISAR Y EXPORTAR",
+        review: "Inspecciona y ajusta las listas NoLook",
+        switchBulkMode: "Cambiar a modo texto",
+        switchChipMode: "Cambiar a etiquetas",
+        keywords: "Palabras clave",
+        alwaysBlur: "ocultar siempre",
+        addKeywordPlaceholder: "Añadir palabra clave…",
+        spoilerWords: "Palabras de spoiler",
+        needContext: "necesitan contexto",
+        addSpoilerPlaceholder: "Añadir disparador contextual…",
+        topicWords: "Palabras de tema",
+        provideContext: "dan contexto",
+        addTopicPlaceholder: "Añadir contexto de tema…",
+        add: "Añadir",
+        download: "Descargar .nolook",
+        saveLocal: "Guardar en biblioteca",
+        copyJson: "Copiar JSON",
+        import: "Importar .nolook",
+        previewJson: "Vista previa y validación JSON",
+        libraryStep: "04 · BIBLIOTECA LOCAL (DISPONIBLE SIN CONEXIÓN)",
+        savedFiltersTitle: "Filtros guardados en este dispositivo",
+        savedFiltersCount: "{count} filtros guardados",
+        savedFilterSingle: "1 filtro guardado",
+        noSavedFilters: "Aún no hay filtros guardados. Genera o importa uno y pulsa \"Guardar en biblioteca\".",
+        loadAndEdit: "Cargar y editar",
+        delete: "Eliminar",
+        howItWorks: "Cómo funciona NoLook Filter Studio",
+        howText: "Las palabras clave ocultan al instante publicaciones coincidentes. Las palabras de spoiler solo actúan cerca de una palabra de tema.",
+        noteArch: "Arquitectura Gratuita (0 €/mes): Consulta APIs públicas directamente desde tu navegador con caché local en Wikidata, TVmaze, AniList, Open Library, MusicBrainz y Wikipedia.",
+        noteScript: "Integridad Multilingüe: Conserva escrituras Unicode originales sin eliminar caracteres no latinos.",
+        noteOffline: "Soporte Sin Conexión: Los filtros guardados y el editor funcionan sin internet mediante localStorage.",
+        createdBy: "NoLook fue creado por",
+        disclaimer: "Herramienta comunitaria no oficial, no afiliada a NoLook.",
+        allLanguages: "Todos los idiomas incluidos",
+        englishItalian: "English + Italiano",
+        privacyModalTitle: "Privacidad, Fuentes y Límites Gratuitos",
+        privacyModalIntro: "NoLook Filter Studio funciona 100% en tu navegador sin rastreo ni cuentas.",
+        privacyItem1: "Datos externos: Solo tu búsqueda se envía a las APIs públicas de metadatos.",
+        privacyItem2: "Almacenamiento local: Tus filtros y ajustes se guardan exclusivamente en tu navegador.",
+        privacyItem3: "Límites gratuitos: Las respuestas se almacenan en caché durante la sesión.",
+        close: "Cerrar",
+        countsTemplate: "{k} palabras clave · {s} palabras spoiler · {t} palabras tema",
+        statusReady: "Listo. Busca un título o escribe tus propios términos abajo.",
+        statusUpdated: "Filtro actualizado desde los metadatos.",
+        statusFresh: "Nuevo filtro creado con un identificador único.",
+        statusSearching: "Buscando en bases de datos públicas…",
+        statusMinChars: "Escribe al menos 2 caracteres para buscar.",
+        statusNoMatch: "Sin coincidencia exacta — se generaron variantes del título.",
+        statusAmbiguous: "Se encontraron {count} coincidencias — confirma la entrada exacta abajo.",
+        statusRetrieving: "Obteniendo metadatos de \"{title}\" vía {provider}…",
+        statusMatched: "✓ Coincidencia: {title} vía {provider}",
+        statusExported: "✓ Exportado {file} — listo para importar en NoLook.",
+        statusCopied: "✓ JSON .nolook copiado al portapapeles.",
+        statusSaved: "✓ Guardado \"{name}\" en la biblioteca local.",
+        statusLoaded: "✓ Cargado \"{name}\" desde la biblioteca.",
+        statusDeleted: "Filtro eliminado de la biblioteca."
+      },
+      fr: {
+        name: "Français",
+        onlineStatus: "En ligne · Bases de données prêtes",
+        offlineStatus: "Hors ligne · Bibliothèque et éditeur actifs",
+        privacyApis: "Confidentialité & API",
+        interfaceLanguage: "Langue de l'interface",
+        eyebrow: "SANS SPOILER, BY SANDWICH",
+        lede: "Créez un filtre .nolook prêt à importer pour films, séries, jeux, anime, livres ou albums grâce à une reconnaissance multi-sources.",
+        blurred: "SPOILER MASQUÉ",
+        timelineSafe: "Votre fil reste en sécurité.",
+        buildStep: "01 · RECHERCHER ET CONFIGURER",
+        avoiding: "Qu'essayez-vous d'éviter ?",
+        newEmptyFilter: "Nouveau filtre vide",
+        type: "Type de média",
+        film: "Film",
+        series: "Série / Saison",
+        game: "Jeu vidéo",
+        anime: "Anime",
+        manga: "Manga",
+        book: "Livre / Roman",
+        music: "Album musical",
+        event: "Événement sportif",
+        title: "Titre",
+        scriptSupportHint: "(supporte Français, English, 日本語, 한국어, العربية, Русский…)",
+        titlePlaceholder: "Saisissez un titre…",
+        search: "Rechercher",
+        multipleMatches: "Plusieurs résultats trouvés — sélectionnez l'entrée exacte :",
+        dismiss: "Fermer",
+        blockName: "Nom du bloc",
+        blockNamePlaceholder: "ex. Severance S2",
+        protection: "Profil de protection",
+        bunker: "Bunker — couverture maximale",
+        balanced: "Équilibré — haute précision",
+        languagePack: "Pack de langue",
+        colour: "Couleur du bloc",
+        teal: "Sarcelle",
+        green: "Vert",
+        purple: "Violet",
+        orange: "Orange",
+        red: "Rouge",
+        blue: "Bleu",
+        generate: "Régénérer le filtre",
+        intelligenceStep: "02 · MOTEUR DE DÉTECTION DE SPOILERS",
+        categorisedMetadata: "Métadonnées et entités catégorisées",
+        categoryAutoUpdateHint: "Modifiez une catégorie ci-dessous ; le filtre NoLook se met à jour automatiquement.",
+        catATitle: "A. Identification et Titres Multilingues",
+        badgeOfficial: "Officiel & Métadonnées",
+        catAHint: "Titre original, titres internationaux, abréviations et suites (un par ligne)",
+        catBTitle: "B. Personnages, Alias et Distribution",
+        badgeEntities: "Entités",
+        catBHint: "Personnages principaux/secondaires, noms de famille, alias et acteurs (un par ligne)",
+        catCTitle: "C. Terminologie et Univers",
+        badgeWorldbuilding: "Univers",
+        catCHint: "Lieux, organisations, factions, créatures et objets clés (un par ligne)",
+        catDTitle: "D. Mots-clés Personnalisés",
+        badgeAlwaysBlur: "Toujours masquer",
+        catDHint: "Termes personnels, titres d'épisodes ou théories (un par ligne)",
+        catDPlaceholder: "Ajoutez vos propres termes ici…",
+        reviewStep: "03 · VÉRIFIER ET EXPORTER",
+        review: "Inspectez et ajustez les listes NoLook",
+        switchBulkMode: "Passer en mode texte",
+        switchChipMode: "Passer en étiquettes",
+        keywords: "Mots-clés",
+        alwaysBlur: "toujours masquer",
+        addKeywordPlaceholder: "Ajouter un mot-clé…",
+        spoilerWords: "Mots spoiler",
+        needContext: "contexte requis",
+        addSpoilerPlaceholder: "Ajouter un déclencheur…",
+        topicWords: "Mots de sujet",
+        provideContext: "donnent le contexte",
+        addTopicPlaceholder: "Ajouter un contexte…",
+        add: "Ajouter",
+        download: "Télécharger .nolook",
+        saveLocal: "Enregistrer dans la bibliothèque",
+        copyJson: "Copier JSON",
+        import: "Importer .nolook",
+        previewJson: "Aperçu et validation JSON",
+        libraryStep: "04 · BIBLIOTHÈQUE LOCALE (HORS LIGNE)",
+        savedFiltersTitle: "Filtres enregistrés sur cet appareil",
+        savedFiltersCount: "{count} filtres enregistrés",
+        savedFilterSingle: "1 filtre enregistré",
+        noSavedFilters: "Aucun filtre enregistré. Générez ou importez un filtre et cliquez sur « Enregistrer dans la bibliothèque ».",
+        loadAndEdit: "Charger et modifier",
+        delete: "Supprimer",
+        howItWorks: "Comment fonctionne NoLook Filter Studio",
+        howText: "Les mots-clés masquent immédiatement les publications correspondantes. Les mots spoiler ne s'activent qu'à proximité d'un mot de sujet.",
+        noteArch: "Architecture Gratuite (0 €/mois) : Interroge directement les API publiques depuis votre navigateur (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        noteScript: "Intégrité Multilingue : Préserve les écritures Unicode originales sans supprimer les caractères non latins.",
+        noteOffline: "Mode Hors Ligne : Les filtres enregistrés et l'éditeur restent accessibles hors ligne via localStorage.",
+        createdBy: "NoLook a été créé par",
+        disclaimer: "Outil communautaire non officiel, non affilié à NoLook.",
+        allLanguages: "Toutes les langues incluses",
+        englishItalian: "English + Italiano",
+        privacyModalTitle: "Confidentialité, Sources et Limites Gratuites",
+        privacyModalIntro: "NoLook Filter Studio fonctionne 100 % localement sans suivi ni compte.",
+        privacyItem1: "Données externes : Seule votre recherche est envoyée aux API publiques.",
+        privacyItem2: "Stockage local : Vos filtres sont conservés uniquement dans votre navigateur.",
+        privacyItem3: "Limites gratuites : Les réponses sont mises en cache pendant la session.",
+        close: "Fermer",
+        countsTemplate: "{k} mots-clés · {s} mots spoiler · {t} mots de sujet",
+        statusReady: "Prêt. Recherchez un titre ou saisissez vos termes ci-dessous.",
+        statusUpdated: "Filtre mis à jour depuis les métadonnées.",
+        statusFresh: "Nouveau filtre créé avec un identifiant unique.",
+        statusSearching: "Recherche dans les bases de données publiques…",
+        statusMinChars: "Saisissez au moins 2 caractères pour rechercher.",
+        statusNoMatch: "Aucune correspondance exacte — variantes de titre générées.",
+        statusAmbiguous: "{count} correspondances trouvées — confirmez l'entrée exacte ci-dessous.",
+        statusRetrieving: "Récupération des métadonnées pour « {title} » via {provider}…",
+        statusMatched: "✓ Reconnu : {title} via {provider}",
+        statusExported: "✓ Exporté {file} — prêt à importer dans NoLook.",
+        statusCopied: "✓ JSON .nolook copié dans le presse-papiers.",
+        statusSaved: "✓ « {name} » enregistré dans la bibliothèque locale.",
+        statusLoaded: "✓ « {name} » chargé depuis la bibliothèque.",
+        statusDeleted: "Filtre supprimé de la bibliothèque."
+      },
+      de: {
+        name: "Deutsch",
+        onlineStatus: "Online · Live-Datenbanken bereit",
+        offlineStatus: "Offline · Bibliothek & Editor aktiv",
+        privacyApis: "Datenschutz & APIs",
+        interfaceLanguage: "Sprache",
+        eyebrow: "SPOILERFREI, BY SANDWICH",
+        lede: "Erstelle einen importfertigen .nolook-Filter für Filme, Serien, Spiele, Anime, Bücher oder Alben mit Multi-Datenbank-Erkennung.",
+        blurred: "SPOILER VERWISCHT",
+        timelineSafe: "Deine Timeline bleibt sicher.",
+        buildStep: "01 · SUCHEN & KONFIGURIEREN",
+        avoiding: "Was möchtest du vermeiden?",
+        newEmptyFilter: "Neuer leerer Filter",
+        type: "Medientyp",
+        film: "Film",
+        series: "Serie / Staffel",
+        game: "Videospiel",
+        anime: "Anime",
+        manga: "Manga",
+        book: "Buch / Roman",
+        music: "Musikalbum",
+        event: "Sportevent / Live",
+        title: "Titel",
+        scriptSupportHint: "(unterstützt Deutsch, English, 日本語, 한국어, العربية, Русский…)",
+        titlePlaceholder: "Titel eingeben…",
+        search: "Suchen",
+        multipleMatches: "Mehrere Treffer gefunden — bitte genauen Eintrag wählen:",
+        dismiss: "Schließen",
+        blockName: "Blockname",
+        blockNamePlaceholder: "z. B. Severance S2",
+        protection: "Schutzprofil",
+        bunker: "Bunker — maximale Abdeckung",
+        balanced: "Ausgewogen — hohe Präzision",
+        languagePack: "Sprachpaket",
+        colour: "Blockfarbe",
+        teal: "Petrol",
+        green: "Grün",
+        purple: "Lila",
+        orange: "Orange",
+        red: "Rot",
+        blue: "Blau",
+        generate: "Filter neu erstellen",
+        intelligenceStep: "02 · SPOILER-ERKENNUNGSMASCHINE",
+        categorisedMetadata: "Kategorisierte Metadaten & Entitäten",
+        categoryAutoUpdateHint: "Bearbeite eine Kategorie unten; Änderungen aktualisieren den NoLook-Filter automatisch.",
+        catATitle: "A. Medienidentifikation & Mehrsprachige Titel",
+        badgeOfficial: "Offiziell & Metadaten",
+        catAHint: "Originaltitel, internationale Titel, Abkürzungen und Fortsetzungen (einer pro Zeile)",
+        catBTitle: "B. Charaktere, Aliase & Besetzung",
+        badgeEntities: "Entitäten",
+        catBHint: "Haupt-/Nebenfiguren, Nachnamen, Aliase und Schauspieler (einer pro Zeile)",
+        catCTitle: "C. Wichtige Begriffe & Lore",
+        badgeWorldbuilding: "Weltbau",
+        catCHint: "Orte, Organisationen, Fraktionen, Kreaturen und Schlüsselobjekte (einer pro Zeile)",
+        catDTitle: "D. Eigene Schlüsselwörter",
+        badgeAlwaysBlur: "Immer verwischen",
+        catDHint: "Persönliche Begriffe, Episodentitel oder Theorien (einer pro Zeile)",
+        catDPlaceholder: "Eigene Begriffe hier hinzufügen…",
+        reviewStep: "03 · PRÜFEN & EXPORTIEREN",
+        review: "NoLook-Listen prüfen und anpassen",
+        switchBulkMode: "Zum Textmodus wechseln",
+        switchChipMode: "Zu interaktiven Tags wechseln",
+        keywords: "Schlüsselwörter",
+        alwaysBlur: "immer verwischen",
+        addKeywordPlaceholder: "Schlüsselwort hinzufügen…",
+        spoilerWords: "Spoilerwörter",
+        needContext: "Kontext nötig",
+        addSpoilerPlaceholder: "Kontext-Auslöser hinzufügen…",
+        topicWords: "Themenwörter",
+        provideContext: "geben Kontext",
+        addTopicPlaceholder: "Themenkontext hinzufügen…",
+        add: "Hinzufügen",
+        download: ".nolook herunterladen",
+        saveLocal: "In Bibliothek speichern",
+        copyJson: "JSON kopieren",
+        import: ".nolook importieren",
+        previewJson: "JSON-Vorschau & Validierung",
+        libraryStep: "04 · LOKALE FILTERBIBLIOTHEK (OFFLINE BEREIT)",
+        savedFiltersTitle: "Gespeicherte Filter auf diesem Gerät",
+        savedFiltersCount: "{count} gespeicherte Filter",
+        savedFilterSingle: "1 gespeicherter Filter",
+        noSavedFilters: "Noch keine gespeicherten Filter. Erstelle oder importiere einen Filter und klicke auf „In Bibliothek speichern“.",
+        loadAndEdit: "Laden & Bearbeiten",
+        delete: "Löschen",
+        howItWorks: "So funktioniert NoLook Filter Studio",
+        howText: "Schlüsselwörter verwischen passende Beiträge sofort. Spoilerwörter greifen nur in der Nähe eines Themenworts.",
+        noteArch: "Kostenlose Architektur (0 €/Monat): Fragt öffentliche APIs direkt im Browser ab (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        noteScript: "Schrift-Integrität: Bewahrt originale Unicode-Schriften ohne nicht-lateinische Zeichen zu entfernen.",
+        noteOffline: "Offline-Unterstützung: Gespeicherte Filter und Editor funktionieren offline über localStorage.",
+        createdBy: "NoLook wurde erstellt von",
+        disclaimer: "Inoffizielles Community-Tool, nicht mit NoLook verbunden.",
+        allLanguages: "Alle enthaltenen Sprachen",
+        englishItalian: "English + Italiano",
+        privacyModalTitle: "Datenschutz, Quellen & Kostenlose Limits",
+        privacyModalIntro: "NoLook Filter Studio läuft 100 % lokal ohne Tracking oder Konto.",
+        privacyItem1: "Externe Daten: Nur deine Suchanfrage wird an öffentliche APIs gesendet.",
+        privacyItem2: "Lokaler Speicher: Deine Filter bleiben ausschließlich im Browser.",
+        privacyItem3: "Kostenlose Limits: Antworten werden während der Sitzung zwischengespeichert.",
+        close: "Schließen",
+        countsTemplate: "{k} Schlüsselwörter · {s} Spoilerwörter · {t} Themenwörter",
+        statusReady: "Bereit. Suche einen Titel oder gib unten eigene Begriffe ein.",
+        statusUpdated: "Filter aus kategorisierten Metadaten aktualisiert.",
+        statusFresh: "Neuer Filter mit eindeutiger Kennung erstellt.",
+        statusSearching: "Durchsuche öffentliche Datenbanken…",
+        statusMinChars: "Gib mindestens 2 Zeichen für die Suche ein.",
+        statusNoMatch: "Kein exakter Treffer — Titelvarianten wurden erstellt.",
+        statusAmbiguous: "{count} mögliche Treffer gefunden — bitte unten bestätigen.",
+        statusRetrieving: "Lade Metadaten für „{title}“ über {provider}…",
+        statusMatched: "✓ Gefunden: {title} über {provider}",
+        statusExported: "✓ {file} exportiert — bereit für NoLook.",
+        statusCopied: "✓ Gültiges .nolook-JSON kopiert.",
+        statusSaved: "✓ „{name}“ in lokaler Bibliothek gespeichert.",
+        statusLoaded: "✓ „{name}“ aus Bibliothek geladen.",
+        statusDeleted: "Filter aus Bibliothek entfernt."
+      },
+      pt: {
+        name: "Português",
+        onlineStatus: "Online · Bases de dados prontas",
+        offlineStatus: "Offline · Biblioteca e editor ativos",
+        privacyApis: "Privacidade e APIs",
+        interfaceLanguage: "Idioma da interface",
+        eyebrow: "SEM SPOILERS, BY SANDWICH",
+        lede: "Crie um filtro .nolook pronto para importar para filmes, séries, jogos, anime, livros ou álbuns com reconhecimento multi-base de dados.",
+        blurred: "SPOILER OCULTO",
+        timelineSafe: "Sua linha do tempo está segura.",
+        buildStep: "01 · DESCOBRIR E CONFIGURAR",
+        avoiding: "O que você está evitando?",
+        newEmptyFilter: "Novo filtro vazio",
+        type: "Tipo de mídia",
+        film: "Filme",
+        series: "Série / Temporada",
+        game: "Jogo",
+        anime: "Anime",
+        manga: "Mangá",
+        book: "Livro / Romance",
+        music: "Álbum musical",
+        event: "Evento esportivo / Ao vivo",
+        title: "Título",
+        scriptSupportHint: "(suporta Português, English, Italiano, 日本語, 한국어, العربية, Русский…)",
+        titlePlaceholder: "Digite um título…",
+        search: "Buscar",
+        multipleMatches: "Várias correspondências encontradas — selecione a entrada exata:",
+        dismiss: "Fechar",
+        blockName: "Nome do bloco",
+        blockNamePlaceholder: "ex. Severance T2",
+        protection: "Perfil de proteção",
+        bunker: "Bunker — cobertura máxima",
+        balanced: "Balanceado — alta precisão",
+        languagePack: "Pacote de idioma de spoiler",
+        colour: "Cor do bloco",
+        teal: "Azul-petróleo",
+        green: "Verde",
+        purple: "Roxo",
+        orange: "Laranja",
+        red: "Vermelho",
+        blue: "Azul",
+        generate: "Regenerar filtro dos metadados",
+        intelligenceStep: "02 · MOTOR DE DETECÇÃO DE SPOILERS",
+        categorisedMetadata: "Metadados e entidades categorizados",
+        categoryAutoUpdateHint: "Edite qualquer categoria abaixo; as alterações atualizam o filtro NoLook automaticamente.",
+        catATitle: "A. Identificação e Títulos Multilíngues",
+        badgeOfficial: "Oficial e Metadados",
+        catAHint: "Título original, títulos internacionais, abreviações e sequências (um por linha)",
+        catBTitle: "B. Personagens, Apelidos e Elenco",
+        badgeEntities: "Entidades",
+        catBHint: "Personagens principais/coadjuvantes, sobrenomes, apelidos e atores (um por linha)",
+        catCTitle: "C. Terminologia Importante e Lore",
+        badgeWorldbuilding: "Universo",
+        catCHint: "Locais, organizações, facções, criaturas e objetos-chave (um por linha)",
+        catDTitle: "D. Palavras-chave Personalizadas",
+        badgeAlwaysBlur: "Ocultar sempre",
+        catDHint: "Termos pessoais, títulos de episódios ou teorias (um por linha)",
+        catDPlaceholder: "Adicione seus próprios termos aqui…",
+        reviewStep: "03 · REVISAR E EXPORTAR",
+        review: "Inspecione e ajuste as listas NoLook",
+        switchBulkMode: "Alternar para modo texto",
+        switchChipMode: "Alternar para tags interativas",
+        keywords: "Palavras-chave",
+        alwaysBlur: "ocultar sempre",
+        addKeywordPlaceholder: "Adicionar palavra-chave…",
+        spoilerWords: "Palavras de spoiler",
+        needContext: "precisam de contexto",
+        addSpoilerPlaceholder: "Adicionar gatilho contextual…",
+        topicWords: "Palavras de tópico",
+        provideContext: "dão contexto",
+        addTopicPlaceholder: "Adicionar contexto de tópico…",
+        add: "Adicionar",
+        download: "Baixar .nolook",
+        saveLocal: "Salvar na biblioteca do navegador",
+        copyJson: "Copiar JSON",
+        import: "Importar .nolook",
+        previewJson: "Pré-visualizar e validar JSON .nolook",
+        libraryStep: "04 · BIBLIOTECA LOCAL (PRONTA OFFLINE)",
+        savedFiltersTitle: "Filtros salvos neste dispositivo",
+        savedFiltersCount: "{count} filtros salvos",
+        savedFilterSingle: "1 filtro salvo",
+        noSavedFilters: "Nenhum filtro salvo ainda. Gere ou importe um filtro e clique em \"Salvar na biblioteca do navegador\".",
+        loadAndEdit: "Carregar e editar",
+        delete: "Excluir",
+        howItWorks: "Como funciona o NoLook Filter Studio",
+        howText: "Palavras-chave ocultam postagens correspondentes imediatamente. Palavras de spoiler só disparam quando uma palavra de tópico aparece por perto.",
+        noteArch: "Arquitetura Gratuita (0 €/mês): Consulta APIs públicas diretamente do navegador com cache local (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        noteScript: "Integridade de Escrita: Preserva caracteres Unicode originais sem remover scripts não latinos.",
+        noteOffline: "Suporte Offline: Filtros salvos e o editor continuam funcionando sem internet via localStorage.",
+        createdBy: "NoLook foi criado por",
+        disclaimer: "Ferramenta comunitária não oficial, não afiliada ao NoLook.",
+        allLanguages: "Todos os idiomas incluídos (Global)",
+        englishItalian: "English + Italiano (Padrão)",
+        privacyModalTitle: "Privacidade, Fontes de Dados e Limites Gratuitos",
+        privacyModalIntro: "O NoLook Filter Studio roda 100% localmente no navegador, sem rastreamento ou contas.",
+        privacyItem1: "Dados enviados externamente: Apenas sua busca é enviada às APIs públicas de metadados.",
+        privacyItem2: "Armazenamento local: Filtros salvos e preferências ficam apenas no seu navegador.",
+        privacyItem3: "Limites gratuitos: Respostas são armazenadas em cache durante a sessão.",
+        close: "Fechar",
+        countsTemplate: "{k} palavras-chave · {s} palavras de spoiler · {t} palavras de tópico",
+        statusReady: "Pronto. Busque um título ou insira seus termos abaixo.",
+        statusUpdated: "Filtro atualizado a partir dos metadados categorizados.",
+        statusFresh: "Novo filtro iniciado com um identificador exclusivo.",
+        statusSearching: "Buscando em bancos de dados públicos de metadados…",
+        statusMinChars: "Digite pelo menos 2 caracteres para buscar.",
+        statusNoMatch: "Nenhuma correspondência exata — variantes do título foram geradas.",
+        statusAmbiguous: "{count} correspondências plausíveis encontradas — confirme a entrada exata abaixo.",
+        statusRetrieving: "Obtendo metadados completos de \"{title}\" via {provider}…",
+        statusMatched: "✓ Correspondência: {title} via {provider}",
+        statusExported: "✓ Exportado {file} — pronto para importar no NoLook.",
+        statusCopied: "✓ JSON .nolook válido copiado para a área de transferência.",
+        statusSaved: "✓ \"{name}\" salvo na biblioteca local do navegador.",
+        statusLoaded: "✓ \"{name}\" carregado da biblioteca local.",
+        statusDeleted: "Filtro removido da biblioteca do navegador."
+      },
+      ru: {
+        name: "Русский",
+        onlineStatus: "Онлайн · Базы данных готовы",
+        offlineStatus: "Офлайн · Библиотека и редактор активны",
+        privacyApis: "Конфиденциальность и API",
+        interfaceLanguage: "Язык интерфейса",
+        eyebrow: "БЕЗ СПОЙЛЕРОВ, BY SANDWICH",
+        lede: "Создайте готовый к импорту фильтр .nolook для фильмов, сериалов, игр, аниме, книг или альбомов с поиском по открытым базам.",
+        blurred: "СПОЙЛЕР СКРЫТ",
+        timelineSafe: "Ваша лента в безопасности.",
+        buildStep: "01 · ПОИСК И НАСТРОЙКА",
+        avoiding: "Чего вы избегаете?",
+        newEmptyFilter: "Новый пустой фильтр",
+        type: "Тип медиа",
+        film: "Фильм",
+        series: "Сериал / Сезон",
+        game: "Видеоигра",
+        anime: "Аниме",
+        manga: "Манга",
+        book: "Книга / Роман",
+        music: "Музыкальный альбом",
+        event: "Спортивное событие",
+        title: "Название",
+        scriptSupportHint: "(поддерживает Русский, English, Italiano, 日本語, 한국어, العربية…)",
+        titlePlaceholder: "Введите название…",
+        search: "Поиск",
+        multipleMatches: "Найдено несколько совпадений — выберите нужный вариант:",
+        dismiss: "Закрыть",
+        blockName: "Имя блока",
+        blockNamePlaceholder: "напр. Severance S2",
+        protection: "Уровень защиты",
+        bunker: "Бункер — максимальный охват",
+        balanced: "Сбалансированный — высокая точность",
+        languagePack: "Языковой пакет спойлеров",
+        colour: "Цвет блока",
+        teal: "Бирюзовый",
+        green: "Зелёный",
+        purple: "Фиолетовый",
+        orange: "Оранжевый",
+        red: "Красный",
+        blue: "Синий",
+        generate: "Пересобрать фильтр из метаданных",
+        intelligenceStep: "02 · ДВИЖОК ОБНАРУЖЕНИЯ СПОЙЛЕРОВ",
+        categorisedMetadata: "Категоризированные метаданные и сущности",
+        categoryAutoUpdateHint: "Измените любую категорию ниже — фильтр NoLook обновится автоматически.",
+        catATitle: "A. Идентификация и мультиязычные названия",
+        badgeOfficial: "Официальные данные",
+        catAHint: "Оригинальное название, международные названия, аббревиатуры и сиквелы (по одному в строке)",
+        catBTitle: "B. Персонажи, псевдонимы и актёры",
+        badgeEntities: "Сущности",
+        catBHint: "Главные и второстепенные персонажи, фамилии, псевдонимы и актёры (по одному в строке)",
+        catCTitle: "C. Важная терминология и лор",
+        badgeWorldbuilding: "Вселенная",
+        catCHint: "Локации, организации, фракции, существа и ключевые объекты (по одному в строке)",
+        catDTitle: "D. Пользовательские ключевые слова",
+        badgeAlwaysBlur: "Скрывать всегда",
+        catDHint: "Личные термины, названия серий или теории (по одному в строке)",
+        catDPlaceholder: "Добавьте свои термины здесь…",
+        reviewStep: "03 · ПРОВЕРКА И ЭКСПОРТ",
+        review: "Проверьте и настройте списки NoLook",
+        switchBulkMode: "Текстовый режим",
+        switchChipMode: "Интерактивные теги",
+        keywords: "Ключевые слова",
+        alwaysBlur: "скрывать всегда",
+        addKeywordPlaceholder: "Добавить ключевое слово…",
+        spoilerWords: "Слова-спойлеры",
+        needContext: "нужен контекст",
+        addSpoilerPlaceholder: "Добавить контекстный триггер…",
+        topicWords: "Тематические слова",
+        provideContext: "дают контекст",
+        addTopicPlaceholder: "Добавить слово контекста…",
+        add: "Добавить",
+        download: "Скачать .nolook",
+        saveLocal: "Сохранить в библиотеку",
+        copyJson: "Копировать JSON",
+        import: "Импортировать .nolook",
+        previewJson: "Предпросмотр и проверка JSON .nolook",
+        libraryStep: "04 · ЛОКАЛЬНАЯ БИБЛИОТЕКА (ОФЛАЙН)",
+        savedFiltersTitle: "Сохранённые фильтры на этом устройстве",
+        savedFiltersCount: "Сохранённых фильтров: {count}",
+        savedFilterSingle: "1 сохранённый фильтр",
+        noSavedFilters: "Сохранённых фильтров пока нет. Создайте или импортируйте фильтр и нажмите «Сохранить в библиотеку».",
+        loadAndEdit: "Загрузить и изменить",
+        delete: "Удалить",
+        howItWorks: "Как работает NoLook Filter Studio",
+        howText: "Ключевые слова скрывают совпадения сразу. Слова-спойлеры срабатывают только рядом с тематическим словом.",
+        noteArch: "Бесплатная архитектура (0 €/мес): Прямые запросы к публичным API с кэшированием (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        noteScript: "Целостность письма: Сохраняет исходные символы Unicode без удаления нелатинских алфавитов.",
+        noteOffline: "Работа офлайн: Сохранённые фильтры и редактор доступны без интернета через localStorage.",
+        createdBy: "NoLook создан пользователем",
+        disclaimer: "Неофициальный инструмент сообщества, не связанный с NoLook.",
+        allLanguages: "Все включённые языки (Глобально)",
+        englishItalian: "English + Italiano (По умолчанию)",
+        privacyModalTitle: "Конфиденциальность, источники и лимиты",
+        privacyModalIntro: "NoLook Filter Studio работает на 100% локально без трекинга и аккаунтов.",
+        privacyItem1: "Внешние запросы: В публичные API отправляется только ваш поисковый запрос.",
+        privacyItem2: "Локальное хранилище: Фильтры и настройки хранятся только в браузере.",
+        privacyItem3: "Лимиты API: Ответы кэшируются в рамках сеанса.",
+        close: "Закрыть",
+        countsTemplate: "{k} ключей · {s} слов-спойлеров · {t} слов темы",
+        statusReady: "Готово. Найдите название или введите свои термины ниже.",
+        statusUpdated: "Фильтр обновлён из категоризированных метаданных.",
+        statusFresh: "Создан новый фильтр с уникальным идентификатором.",
+        statusSearching: "Поиск в публичных базах метаданных…",
+        statusMinChars: "Введите минимум 2 символа для поиска.",
+        statusNoMatch: "Точных совпадений нет — созданы варианты названия.",
+        statusAmbiguous: "Найдено совпадений: {count} — выберите точный вариант ниже.",
+        statusRetrieving: "Загрузка метаданных для «{title}» через {provider}…",
+        statusMatched: "✓ Найдено: {title} через {provider}",
+        statusExported: "✓ Экспортирован {file} — готов к импорту в NoLook.",
+        statusCopied: "✓ JSON .nolook скопирован в буфер обмена.",
+        statusSaved: "✓ «{name}» сохранено в локальную библиотеку.",
+        statusLoaded: "✓ «{name}» загружено из локальной библиотеки.",
+        statusDeleted: "Фильтр удалён из библиотеки."
+      },
+      ja: {
+        name: "日本語",
+        onlineStatus: "オンライン · データベース利用可能",
+        offlineStatus: "オフライン · 保存済みライブラリとエディタが利用可能",
+        privacyApis: "プライバシーとAPI",
+        interfaceLanguage: "表示言語",
+        eyebrow: "ネタバレなし、BY SANDWICH",
+        lede: "映画・ドラマ・ゲーム・アニメ・書籍・音楽アルバム用の .nolook フィルターを複数データベース検索から自動生成します。",
+        blurred: "ネタバレをぼかしました",
+        timelineSafe: "タイムラインは安全です。",
+        buildStep: "01 · 検索と設定",
+        avoiding: "何を避けていますか？",
+        newEmptyFilter: "新規空フィルター",
+        type: "メディア種別",
+        film: "映画",
+        series: "ドラマ / シリーズ",
+        game: "ゲーム",
+        anime: "アニメ",
+        manga: "漫画",
+        book: "書籍 / 小説",
+        music: "音楽アルバム",
+        event: "スポーツ / イベント",
+        title: "タイトル",
+        scriptSupportHint: "(日本語, English, 한국어, العربية, Русский に対応)",
+        titlePlaceholder: "タイトルを入力…",
+        search: "検索",
+        multipleMatches: "複数の候補が見つかりました — 正確な作品を選択してください:",
+        dismiss: "閉じる",
+        blockName: "ブロック名",
+        blockNamePlaceholder: "例: ワンピース",
+        protection: "保護レベル",
+        bunker: "バンカー — 最大限に保護",
+        balanced: "バランス — 誤検出を抑制",
+        languagePack: "ネタバレ言語パック",
+        colour: "ブロックカラー",
+        teal: "ティール",
+        green: "グリーン",
+        purple: "パープル",
+        orange: "オレンジ",
+        red: "レッド",
+        blue: "ブルー",
+        generate: "メタデータから再生成",
+        intelligenceStep: "02 · ネタバレ検出エンジン",
+        categorisedMetadata: "分類済みメタデータとエンティティ",
+        categoryAutoUpdateHint: "下のカテゴリを編集すると、NoLook フィルターが自動的に更新されます。",
+        catATitle: "A. 作品識別・多言語タイトル",
+        badgeOfficial: "公式・メタデータ",
+        catAHint: "原題、多言語タイトル、略称、シリーズ・続編（1行に1つ）",
+        catBTitle: "B. キャラクター・別名・キャスト",
+        badgeEntities: "人物・キャラ",
+        catBHint: "主要キャラクター、苗字、別名、声優・俳優（1行に1つ）",
+        catCTitle: "C. 重要用語・世界観",
+        badgeWorldbuilding: "世界観",
+        catCHint: "地名、組織、勢力、生物、重要アイテム・概念（1行に1つ）",
+        catDTitle: "D. カスタムキーワード",
+        badgeAlwaysBlur: "常にぼかす",
+        catDHint: "個人的な用語、エピソード名、考察ワード（1行に1つ）",
+        catDPlaceholder: "独自の用語をここに追加…",
+        reviewStep: "03 · 確認とエクスポート",
+        review: "NoLook リストの確認と微調整",
+        switchBulkMode: "テキスト一括編集に切替",
+        switchChipMode: "タグ表示に切替",
+        keywords: "キーワード",
+        alwaysBlur: "常にぼかす",
+        addKeywordPlaceholder: "キーワードを追加…",
+        spoilerWords: "ネタバレ語",
+        needContext: "文脈が必要",
+        addSpoilerPlaceholder: "文脈トリガーを追加…",
+        topicWords: "トピック語",
+        provideContext: "文脈を与える",
+        addTopicPlaceholder: "トピック語を追加…",
+        add: "追加",
+        download: ".nolook をダウンロード",
+        saveLocal: "ブラウザライブラリに保存",
+        copyJson: "JSONをコピー",
+        import: ".nolook をインポート",
+        previewJson: "エクスポート JSON のプレビュー",
+        libraryStep: "04 · ローカルフィルターライブラリ（オフライン対応）",
+        savedFiltersTitle: "この端末に保存されたフィルター",
+        savedFiltersCount: "{count} 件の保存済みフィルター",
+        savedFilterSingle: "1 件の保存済みフィルター",
+        noSavedFilters: "保存されたフィルターはまだありません。「ブラウザライブラリに保存」でオフライン編集用に保存できます。",
+        loadAndEdit: "読み込んで編集",
+        delete: "削除",
+        howItWorks: "NoLook Filter Studio の仕組み",
+        howText: "キーワードは一致する投稿を即座にぼかします。ネタバレ語はトピック語が近くにある場合のみ反応します。",
+        noteArch: "無料メタデータ構成（月額0円）: Wikidata、TVmaze、AniList、Open Library、MusicBrainz、Wikipedia にブラウザから直接アクセスします。",
+        noteScript: "多言語文字保持: 日本語・韓国語・中国語・アラビア語・キリル文字などを削除せずそのまま保持します。",
+        noteOffline: "オフライン対応: 保存済みフィルターとエディタはオフラインでも動作します。",
+        createdBy: "NoLook 作成者:",
+        disclaimer: "非公式のコミュニティツールであり、NoLook とは提携していません。",
+        allLanguages: "すべての収録言語",
+        englishItalian: "English + Italiano",
+        privacyModalTitle: "プライバシー・データソース・無料枠制限",
+        privacyModalIntro: "NoLook Filter Studio はトラッキングやアカウント不要でブラウザ内で完結します。",
+        privacyItem1: "外部送信データ: 入力した検索クエリのみが公開メタデータ API に送信されます。",
+        privacyItem2: "ローカル保存: 保存したフィルターや設定はブラウザ内のみに保存されます。",
+        privacyItem3: "無料API制限: セッション中は結果をキャッシュして負荷を抑えます。",
+        close: "閉じる",
+        countsTemplate: "キーワード {k} 件 · ネタバレ語 {s} 件 · トピック語 {t} 件",
+        statusReady: "準備完了。タイトルを検索するか、下に用語を入力してください。",
+        statusUpdated: "分類済みメタデータからフィルターを更新しました。",
+        statusFresh: "新しい一意のIDで新規フィルターを作成しました。",
+        statusSearching: "公開メタデータデータベースを検索中…",
+        statusMinChars: "検索するには2文字以上入力してください。",
+        statusNoMatch: "完全一致が見つかりませんでした — タイトルのバリエーションを生成しました。",
+        statusAmbiguous: "{count} 件の候補が見つかりました — 下から正確な作品を選択してください。",
+        statusRetrieving: "{provider} から「{title}」の詳細メタデータを取得中…",
+        statusMatched: "✓ 一致: {title} ({provider})",
+        statusExported: "✓ {file} をエクスポートしました。",
+        statusCopied: "✓ 有効な .nolook JSON をクリップボードにコピーしました。",
+        statusSaved: "✓ 「{name}」をローカルライブラリに保存しました。",
+        statusLoaded: "✓ ローカルライブラリから「{name}」を読み込みました。",
+        statusDeleted: "ブラウザライブラリからフィルターを削除しました。"
+      },
+      ar: {
+        name: "العربية",
+        onlineStatus: "متصل · قواعد البيانات جاهزة",
+        offlineStatus: "غير متصل · المكتبة المحفوظة والمحرر يعملان",
+        privacyApis: "الخصوصية وواجهات API",
+        interfaceLanguage: "لغة الواجهة",
+        eyebrow: "بدون حرق، BY SANDWICH",
+        lede: "أنشئ مرشح .nolook جاهزًا للاستيراد للأفلام والمسلسلات والألعاب والأنمي والكتب مع التعرف التلقائي من قواعد بيانات متعددة.",
+        blurred: "تم إخفاء الحرق",
+        timelineSafe: "خطك الزمني آمن.",
+        buildStep: "01 · البحث والإعداد",
+        avoiding: "ما الذي تتجنبه؟",
+        newEmptyFilter: "مرشح فارغ جديد",
+        type: "نوع المحتوى",
+        film: "فيلم",
+        series: "مسلسل / موسم",
+        game: "لعبة فيديو",
+        anime: "أنمي",
+        manga: "مانغا",
+        book: "كتاب / رواية",
+        music: "ألبوم موسيقي",
+        event: "حدث رياضي",
+        title: "العنوان",
+        scriptSupportHint: "(يدعم العربية، English، Italiano، 日本語، 한국어، Русский…)",
+        titlePlaceholder: "أدخل العنوان…",
+        search: "بحث",
+        multipleMatches: "تم العثور على عدة نتائج — اختر العمل المطابق:",
+        dismiss: "إغلاق",
+        blockName: "اسم الكتلة",
+        blockNamePlaceholder: "مثال: Severance S2",
+        protection: "مستوى الحماية",
+        bunker: "المخبأ — تغطية قصوى",
+        balanced: "متوازن — دقة عالية",
+        languagePack: "حزمة لغة الحرق",
+        colour: "لون الكتلة",
+        teal: "أخضر مزرق",
+        green: "أخضر",
+        purple: "بنفسجي",
+        orange: "برتقالي",
+        red: "أحمر",
+        blue: "أزرق",
+        generate: "إعادة إنشاء المرشح",
+        intelligenceStep: "02 · محرك اكتشاف الحرق",
+        categorisedMetadata: "البيانات الوصفية والكيانات المصنفة",
+        categoryAutoUpdateHint: "عدّل أي فئة أدناه؛ يتم تحديث مرشح NoLook تلقائيًا.",
+        catATitle: "أ. تعريف العمل والعناوين متعددة اللغات",
+        badgeOfficial: "رسمي وبيانات وصفية",
+        catAHint: "العنوان الأصلي، العناوين الدولية، الاختصارات والأجزاء التابعة (واحد في كل سطر)",
+        catBTitle: "ب. الشخصيات والألقاب وطاقم التمثيل",
+        badgeEntities: "كيانات",
+        catBHint: "الشخصيات الرئيسية والثانوية، الألقاب والممثلون (واحد في كل سطر)",
+        catCTitle: "ج. المصطلحات المهمة وعالم القصة",
+        badgeWorldbuilding: "بناء العالم",
+        catCHint: "الأماكن، المنظمات، الفصائل، المخلوقات والعناصر المهمة (واحد في كل سطر)",
+        catDTitle: "د. كلمات مفتاحية مخصصة",
+        badgeAlwaysBlur: "إخفاء دائمًا",
+        catDHint: "مصطلحات شخصية أو عناوين حلقات أو نظريات تريد إخفاءها (واحد في كل سطر)",
+        catDPlaceholder: "أضف مصطلحاتك هنا…",
+        reviewStep: "03 · المراجعة والتصدير",
+        review: "فحص وتعديل قوائم NoLook",
+        switchBulkMode: "التبديل إلى وضع النص",
+        switchChipMode: "التبديل إلى الوسوم التفاعلية",
+        keywords: "الكلمات المفتاحية",
+        alwaysBlur: "إخفاء دائمًا",
+        addKeywordPlaceholder: "أضف كلمة مفتاحية…",
+        spoilerWords: "كلمات الحرق",
+        needContext: "تحتاج سياقًا",
+        addSpoilerPlaceholder: "أضف كلمة سياقية…",
+        topicWords: "كلمات الموضوع",
+        provideContext: "توفر السياق",
+        addTopicPlaceholder: "أضف موضوع سياق…",
+        add: "إضافة",
+        download: "تنزيل .nolook",
+        saveLocal: "حفظ في مكتبة المتصفح",
+        copyJson: "نسخ JSON",
+        import: "استيراد .nolook",
+        previewJson: "معاينة JSON المصدر",
+        libraryStep: "04 · مكتبة المرشحات المحلية (تعمل دون اتصال)",
+        savedFiltersTitle: "المرشحات المحفوظة على هذا الجهاز",
+        savedFiltersCount: "{count} مرشحات محفوظة",
+        savedFilterSingle: "مرشح واحد محفوظ",
+        noSavedFilters: "لا توجد مرشحات محفوظة بعد. أنشئ مرشحًا أو استورده واضغط على «حفظ في مكتبة المتصفح».",
+        loadAndEdit: "تحميل وتعديل",
+        delete: "حذف",
+        howItWorks: "كيف يعمل NoLook Filter Studio",
+        howText: "الكلمات المفتاحية تخفي المنشورات المطابقة فورًا. كلمات الحرق تعمل فقط عند وجود كلمة موضوع قريبة.",
+        noteArch: "بنية مجانية (0 €/شهريًا): تستعلم من قواعد البيانات العامة مباشرة من متصفحك (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
+        noteScript: "سلامة النصوص واللغات: تحافظ على الأحرف الأصلية لجميع اللغات دون حذف النصوص غير اللاتينية.",
+        noteOffline: "العمل دون اتصال: تبقى المرشحات المحفوظة والمحرر متاحة بالكامل دون إنترنت.",
+        createdBy: "أنشأ NoLook بواسطة",
+        disclaimer: "أداة مجتمعية غير رسمية وليست تابعة لـ NoLook.",
+        allLanguages: "جميع اللغات المضمنة",
+        englishItalian: "English + Italiano",
+        privacyModalTitle: "الخصوصية ومصادر البيانات",
+        privacyModalIntro: "يعمل NoLook Filter Studio محليًا بنسبة 100% في متصفحك دون تتبع أو حسابات.",
+        privacyItem1: "ما يُرسل خارجيًا: يتم إرسال نص البحث فقط إلى واجهات البيانات العامة.",
+        privacyItem2: "التخزين المحلي: تُحفظ مرشحاتك وتفضيلاتك داخل متصفحك فقط.",
+        privacyItem3: "حدود الاستخدام المجاني: يتم تخزين النتائج مؤقتًا لتسريع الاستجابة.",
+        close: "إغلاق",
+        countsTemplate: "{k} كلمات مفتاحية · {s} كلمات حرق · {t} كلمات موضوع",
+        statusReady: "جاهز. ابحث عن عنوان أو أدخل مصطلحاتك أدناه.",
+        statusUpdated: "تم تحديث المرشح من البيانات المصنفة.",
+        statusFresh: "تم بدء مرشح جديد بمعرّف فريد.",
+        statusSearching: "جارٍ البحث في قواعد البيانات العامة…",
+        statusMinChars: "أدخل حرفين على الأقل للبحث.",
+        statusNoMatch: "لم يتم العثور على تطابق دقيق — تم إنشاء بدائل للعنوان.",
+        statusAmbiguous: "تم العثور على {count} نتائج محتملة — يرجى تأكيد الخيار أدناه.",
+        statusRetrieving: "جارٍ جلب البيانات الكاملة لـ «{title}» عبر {provider}…",
+        statusMatched: "✓ تم التعرف: {title} عبر {provider}",
+        statusExported: "✓ تم تصدير {file} — جاهز للاستيراد في NoLook.",
+        statusCopied: "✓ تم نسخ JSON .nolook الصالح إلى الحافظة.",
+        statusSaved: "✓ تم حفظ «{name}» في مكتبة المتصفح.",
+        statusLoaded: "✓ تم تحميل «{name}» من المكتبة المحلية.",
+        statusDeleted: "تم حذف المرشح من مكتبة المتصفح."
+      }
+    };
+
+    let currentUiLang = "en";
+    function t(key, vars = {}) {
+      let str = uiTranslations[currentUiLang]?.[key] ?? uiTranslations.en?.[key] ?? key;
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replaceAll(`{${k}}`, String(v));
+      }
+      return str;
+    }
+
+    /* =========================================================================
+       2. CURATED BUILT-IN KNOWLEDGE BASE (INSTANT OFFLINE FALLBACK)
+       ========================================================================= */
+    const curatedKnowledgeBase = [
+      {
+        id: "kb-dune-3",
+        title: "Dune: Part Three",
+        originalTitle: "Dune: Part Three",
+        year: "2026",
+        type: "film",
+        aliases: ["dune part three", "dune part 3", "dune parte tre", "dune 3", "dune messiah", "messia di dune"],
+        identification: ["Dune", "Dune: Part Three", "Dune - Parte tre", "Dune Part 3", "Dune Messiah", "Messia di Dune"],
+        characters: ["Paul Atreides", "Muad'Dib", "Chani", "Lady Jessica", "Alia Atreides", "Princess Irulan", "Stilgar", "Gurney Halleck", "Duncan Idaho", "Hayt", "Scytale", "Edric", "Timothée Chalamet", "Zendaya", "Florence Pugh", "Denis Villeneuve"],
+        terminology: ["Arrakis", "Bene Gesserit", "Fremen", "Sandworm", "Verme delle sabbie", "Guild Navigator", "Face Dancer", "Tleilaxu", "Golden Path", "Kwisatz Haderach"],
+        links: [{ label: "Wikidata", url: "https://www.wikidata.org/wiki/Q124714245" }]
+      },
+      {
+        id: "kb-avengers-doomsday",
+        title: "Avengers: Doomsday",
+        originalTitle: "Avengers: Doomsday",
+        year: "2026",
+        type: "film",
+        aliases: ["doomsday", "avengers doomsday", "avengers 5"],
+        identification: ["Avengers: Doomsday", "Avengers", "Marvel", "MCU", "Secret Wars"],
+        characters: ["Doctor Doom", "Dottor Destino", "Victor von Doom", "Robert Downey Jr", "RDJ", "Reed Richards", "Sue Storm", "Johnny Storm", "Ben Grimm", "Sam Wilson", "Peter Parker", "Stephen Strange", "Russo Brothers"],
+        terminology: ["Multiverse", "Multiverso", "Latveria", "Incursion", "Battleworld", "Fantastic Four", "X-Men"],
+        links: [{ label: "Wikidata", url: "https://www.wikidata.org/wiki/Q113175736" }]
+      },
+      {
+        id: "kb-severance",
+        title: "Severance",
+        originalTitle: "Severance",
+        year: "2022",
+        type: "series",
+        aliases: ["severance", "scissione", "severance season 2", "scissione 2"],
+        identification: ["Severance", "Scissione", "Lumon Industries"],
+        characters: ["Mark Scout", "Mark S.", "Helly Riggs", "Helly R.", "Helena Eagan", "Irving Bailiff", "Irving B.", "Dylan George", "Dylan G.", "Harmony Cobel", "Mrs. Selvig", "Seth Milchick", "Ms. Casey", "Gemma", "Burt Goodman", "Kier Eagan", "Adam Scott", "Britt Lower", "Tramell Tillman"],
+        terminology: ["Lumon", "Macrodata Refinement", "MDR", "Overtime Contingency", "Break Room", "Cold Harbor", "The Board", "Innie", "Outie", "Wellness Session"],
+        links: [{ label: "TVmaze", url: "https://www.tvmaze.com/shows/44933/severance" }]
+      },
+      {
+        id: "kb-the-last-of-us",
+        title: "The Last of Us",
+        originalTitle: "The Last of Us",
+        year: "2023",
+        type: "series",
+        aliases: ["the last of us", "tlou", "last of us season 2", "tlou 2"],
+        identification: ["The Last of Us", "TLOU", "The Last of Us Part II"],
+        characters: ["Joel Miller", "Ellie Williams", "Abby Anderson", "Tommy Miller", "Dina", "Jesse", "Lev", "Yara", "Owen", "Mel", "Manny", "Isaac", "Pedro Pascal", "Bella Ramsey", "Kaitlyn Dever"],
+        terminology: ["Cordyceps", "Clicker", "Bloater", "Shambler", "Rat King", "Fireflies", "Lucciole", "WLF", "Washington Liberation Front", "Seraphites", "Scars", "Jackson", "Seattle"],
+        links: [{ label: "TVmaze", url: "https://www.tvmaze.com/shows/46562/the-last-of-us" }]
+      },
+      {
+        id: "kb-gta-vi",
+        title: "Grand Theft Auto VI",
+        originalTitle: "Grand Theft Auto VI",
+        year: "2025",
+        type: "game",
+        aliases: ["gta vi", "gta 6", "grand theft auto 6", "grand theft auto vi"],
+        identification: ["Grand Theft Auto VI", "Grand Theft Auto", "GTA VI", "GTA 6", "GTA"],
+        characters: ["Lucia", "Jason", "Rockstar Games"],
+        terminology: ["Vice City", "Leonida", "Port Gellhorn", "Grassrivers"],
+        links: [{ label: "Wikidata", url: "https://www.wikidata.org/wiki/Q23648408" }]
+      },
+      {
+        id: "kb-one-piece",
+        title: "One Piece",
+        originalTitle: "ONE PIECE",
+        year: "1999",
+        type: "anime",
+        aliases: ["one piece", "ワンピース", "mugiwara"],
+        identification: ["One Piece", "ワンピース", "Mugiwara", "Straw Hat Pirates"],
+        characters: ["Monkey D. Luffy", "Rufy", "Roronoa Zoro", "Nami", "Usopp", "Sanji", "Tony Tony Chopper", "Nico Robin", "Franky", "Brook", "Jinbe", "Shanks", "Blackbeard", "Barbanera", "Imu", "Joy Boy", "Vegapunk", "Gorosei"],
+        terminology: ["Gear 5", "Gear Fifth", "Egghead", "Elbaph", "Elbaf", "Laugh Tale", "Grand Line", "Devil Fruit", "Frutto del Diavolo", "Haki", "Void Century", "Secolo Buio", "Will of D"],
+        links: [{ label: "AniList", url: "https://anilist.co/anime/21" }]
+      },
+      {
+        id: "kb-re-code-veronica",
+        title: "Resident Evil Code: Veronica X",
+        originalTitle: "Biohazard Code: Veronica Complete",
+        year: "2001",
+        type: "game",
+        aliases: ["code veronica", "resident evil code veronica", "biohazard code veronica"],
+        identification: ["Resident Evil Code: Veronica X", "Resident Evil Code: Veronica", "Biohazard Code: Veronica", "Resident Evil", "Biohazard"],
+        characters: ["Claire Redfield", "Chris Redfield", "Steve Burnside", "Alfred Ashford", "Alexia Ashford", "Albert Wesker", "Rodrigo Juan Raval"],
+        terminology: ["Rockfort Island", "Antarctic Facility", "Umbrella Corporation", "T-Veronica Virus", "Nosferatu", "Alexander Ashford", "Linear Launcher", "Luger Replica"],
+        links: [{ label: "Wikidata", url: "https://www.wikidata.org/wiki/Q1054509" }]
+      }
+    ];
+
+    /* =========================================================================
+       2B. GENERIC GENRE / NOISE FILTER (PREVENTS "HORROR GAME" LORE POLLUTION)
+       ========================================================================= */
+    const genericLoreNoise = new Set([
+      "video game", "videogame", "videogioco", "horror game", "survival horror",
+      "action game", "action-adventure game", "role-playing game", "film", "movie",
+      "television series", "tv series", "serie televisiva", "anime", "manga", "novel",
+      "book", "album", "music", "single", "fiction", "fictional universe", "genre",
+      "gioco d'azione", "gioco di ruolo", "horror", "avventura", "azione", "drammatico"
+    ]);
+
+    function isGenericLoreTerm(term) {
+      const norm = normalizeText(term);
+      if (!norm) return true;
+      if (genericLoreNoise.has(norm)) return true;
+      if (/^(video ?game|action|horror|adventure|comedy|drama|sci-?fi|fantasy) (game|film|series|show)$/i.test(norm)) {
+        return true;
+      }
+      return false;
+    }
+
+    function filterSpecificLore(items) {
+      return uniqueTerms(items).filter((item) => !isGenericLoreTerm(item));
+    }
+
+    /* =========================================================================
+       3. UNICODE-SAFE TEXT NORMALIZATION & TOKEN UTILITIES
+       ========================================================================= */
+    function normalizeText(value) {
+      return String(value ?? "")
+        .normalize("NFKC")
+        .toLocaleLowerCase()
+        .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function uniqueTerms(items) {
+      const seen = new Set();
+      const result = [];
+      for (const raw of items) {
+        const clean = String(raw ?? "").replace(/\s+/g, " ").trim();
+        if (!clean || clean.length < 2) continue;
+        const key = clean.normalize("NFKC").toLocaleLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          result.push(clean);
+        }
+      }
+      return result;
+    }
+
+    function parseLines(text) {
+      return uniqueTerms(String(text ?? "").split(/\n|,/).map((s) => s.trim()));
+    }
+
+    function generateTitleVariants(title) {
+      const clean = title.replace(/[:\-–—]/g, " ").replace(/\s+/g, " ").trim();
+      const parts = clean.split(" ").filter((w) => w.length > 2);
+      const genericStopwords = new Set([
+        "the", "and", "for", "with", "from", "into", "dead", "wars", "war", "game", "games",
+        "film", "movie", "series", "season", "part", "chapter", "returns", "return", "origins",
+        "legacy", "final", "last", "new", "story", "chronicles", "saga", "del", "della", "dei"
+      ]);
+      const variants = [title.trim(), clean];
+
+      if (parts.length > 1) {
+        const lastWord = parts[parts.length - 1];
+        if (lastWord.length >= 5 && !genericStopwords.has(lastWord.toLocaleLowerCase())) {
+          variants.push(lastWord + "*");
+        }
+        variants.push(parts.slice(-2).join(" "));
+        const acronym = parts.map((w) => w[0]).join("").toUpperCase();
+        if (acronym.length >= 3 && acronym.length <= 6 && /^[A-Z]+$/.test(acronym)) {
+          variants.push(acronym);
+        }
+        const hashtag = "#" + parts.join("");
+        if (hashtag.length >= 4 && hashtag.length <= 28) {
+          variants.push(hashtag);
+        }
+      }
+      return uniqueTerms(variants);
+    }
+
+    function extractCharacterVariants(fullName, strongMode) {
+      const clean = fullName.replace(/\([^)]*\)/g, "").trim();
+      if (!clean) return [];
+      const results = [clean];
+      const parts = clean.split(/\s+/);
+      const commonNames = new Set([
+        "john", "james", "mary", "david", "michael", "sarah", "mark", "paul", "anna", "alex",
+        "chris", "jack", "king", "lord", "lady", "doctor", "captain", "professor"
+      ]);
+      if (parts.length >= 2) {
+        const surname = parts[parts.length - 1];
+        if (surname.length >= 4 && !commonNames.has(surname.toLocaleLowerCase())) {
+          results.push(surname);
+        }
+        if (strongMode) {
+          const given = parts[0];
+          if (given.length >= 5 && !commonNames.has(given.toLocaleLowerCase())) {
+            results.push(given);
+          }
+        }
+      }
+      return uniqueTerms(results);
+    }
+
+    /* =========================================================================
+       4. MULTI-PROVIDER METADATA ADAPTERS WITH CACHING & RATE-LIMIT PROTECTION
+       ========================================================================= */
+    const apiCache = new Map();
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const cacheKey = `${options.method || "GET"}:${url}:${options.body || ""}`;
+      if (apiCache.has(cacheKey)) return apiCache.get(cacheKey);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        apiCache.set(cacheKey, data);
+        return data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Adapter A: TVmaze (TV Series, Seasons, Characters, Cast — Free, No Key)
+    async function searchTVmaze(query) {
+      const results = await fetchWithTimeout(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+      return (results || []).slice(0, 6).map(({ show, score }) => ({
+        provider: "TVmaze",
+        providerId: String(show.id),
+        title: show.name,
+        originalTitle: show.name,
+        year: show.premiered ? show.premiered.slice(0, 4) : "",
+        type: "series",
+        description: (show.summary || "").replace(/<[^>]+>/g, "").slice(0, 140),
+        score: (score || 0.5) * 100,
+        raw: show,
+        links: show.url ? [{ label: "TVmaze", url: show.url }] : []
+      }));
+    }
+
+    async function hydrateTVmaze(candidate) {
+      const data = await fetchWithTimeout(`https://api.tvmaze.com/shows/${candidate.providerId}?embed[]=cast&embed[]=seasons`);
+      const cast = data._embedded?.cast || [];
+      const seasons = data._embedded?.seasons || [];
+      const characters = [];
+      cast.slice(0, 28).forEach((entry) => {
+        if (entry.character?.name) characters.push(entry.character.name);
+        if (entry.person?.name) characters.push(entry.person.name);
+      });
+      const identification = [
+        data.name,
+        ...seasons.map((s) => s.name).filter(Boolean),
+        ...(data.akas || []).map((a) => a.name)
+      ];
+      return {
+        ...candidate,
+        identification: uniqueTerms(identification),
+        characters: uniqueTerms(characters),
+        terminology: uniqueTerms([data.network?.name, data.webChannel?.name, ...(data.genres || [])].filter(Boolean))
+      };
+    }
+
+    // Adapter B: AniList GraphQL API (Anime & Manga — Free, No Key, High Coverage)
+    async function searchAniList(query, mediaFormat) {
+      const typeFilter = mediaFormat === "manga" ? "MANGA" : "ANIME";
+      const gql = `
+        query ($search: String, $type: MediaType) {
+          Page(page: 1, perPage: 6) {
+            media(search: $search, type: $type, sort: SEARCH_MATCH) {
+              id
+              title { romaji english native }
+              synonyms
+              startDate { year }
+              format
+              siteUrl
+              description(asHtml: false)
+            }
+          }
+        }
+      `;
+      const res = await fetchWithTimeout("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query: gql, variables: { search: query, type: typeFilter } })
+      });
+      const items = res?.data?.Page?.media || [];
+      return items.map((m, idx) => ({
+        provider: "AniList",
+        providerId: String(m.id),
+        title: m.title.english || m.title.romaji || m.title.native,
+        originalTitle: m.title.native || m.title.romaji || "",
+        year: m.startDate?.year ? String(m.startDate.year) : "",
+        type: mediaFormat === "manga" ? "manga" : "anime",
+        description: (m.description || "").replace(/\s+/g, " ").slice(0, 140),
+        score: 95 - idx * 8,
+        raw: m,
+        links: m.siteUrl ? [{ label: "AniList", url: m.siteUrl }] : []
+      }));
+    }
+
+    async function hydrateAniList(candidate) {
+      const gql = `
+        query ($id: Int) {
+          Media(id: $id) {
+            title { romaji english native }
+            synonyms
+            siteUrl
+            characters(sort: [ROLE, RELEVANCE], perPage: 25) {
+              edges {
+                node {
+                  name { full native alternative }
+                }
+                voiceActors(language: JAPANESE, sort: RELEVANCE) {
+                  name { full native }
+                }
+              }
+            }
+            relations {
+              edges {
+                relationType
+                node {
+                  title { romaji english native }
+                }
+              }
+            }
+            tags { name isMediaSpoiler }
+          }
+        }
+      `;
+      const res = await fetchWithTimeout("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query: gql, variables: { id: Number(candidate.providerId) } })
+      });
+      const media = res?.data?.Media;
+      if (!media) return candidate;
+
+      const identification = [
+        media.title.english,
+        media.title.romaji,
+        media.title.native,
+        ...(media.synonyms || []),
+        ...(media.relations?.edges || [])
+          .filter((e) => ["SEQUEL", "PREQUEL", "PARENT", "SIDE_STORY"].includes(e.relationType))
+          .flatMap((e) => [e.node?.title?.english, e.node?.title?.romaji, e.node?.title?.native])
+      ];
+
+      const characters = [];
+      (media.characters?.edges || []).forEach((edge) => {
+        const n = edge.node?.name;
+        if (n) {
+          characters.push(n.full, n.native, ...(n.alternative || []));
+        }
+        (edge.voiceActors || []).slice(0, 1).forEach((va) => {
+          if (va.name) characters.push(va.name.full, va.name.native);
+        });
+      });
+
+      const terminology = (media.tags || [])
+        .filter((tag) => tag.isMediaSpoiler)
+        .map((tag) => tag.name);
+
+      return {
+        ...candidate,
+        identification: uniqueTerms(identification),
+        characters: uniqueTerms(characters),
+        terminology: uniqueTerms(terminology)
+      };
+    }
+
+    // Adapter C: Open Library (Books & Novels — Free, No Key)
+    async function searchOpenLibrary(query) {
+      const res = await fetchWithTimeout(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=6`);
+      return (res.docs || []).map((doc, idx) => ({
+        provider: "OpenLibrary",
+        providerId: doc.key,
+        title: doc.title,
+        originalTitle: doc.title,
+        year: doc.first_publish_year ? String(doc.first_publish_year) : "",
+        type: "book",
+        description: doc.author_name ? `By ${doc.author_name.slice(0, 2).join(", ")}` : "Book",
+        score: 88 - idx * 8,
+        raw: doc,
+        links: doc.key ? [{ label: "Open Library", url: `https://openlibrary.org${doc.key}` }] : []
+      }));
+    }
+
+    async function hydrateOpenLibrary(candidate) {
+      const doc = candidate.raw || {};
+      const characters = [
+        ...(doc.person || []).slice(0, 20),
+        ...(doc.author_name || []).slice(0, 5)
+      ];
+      const terminology = [
+        ...(doc.place || []).slice(0, 15),
+        ...(doc.subject || []).slice(0, 10)
+      ];
+      return {
+        ...candidate,
+        identification: uniqueTerms([doc.title, ...(doc.alternative_title || []).slice(0, 6)]),
+        characters: uniqueTerms(characters),
+        terminology: uniqueTerms(terminology)
+      };
+    }
+
+    // Adapter D: MusicBrainz (Music Albums & Releases — Free, No Key)
+    async function searchMusicBrainz(query) {
+      const res = await fetchWithTimeout(`https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&limit=6&fmt=json`);
+      return (res["release-groups"] || []).map((rg, idx) => {
+        const artist = (rg["artist-credit"] || []).map((a) => a.name).join(", ");
+        return {
+          provider: "MusicBrainz",
+          providerId: rg.id,
+          title: rg.title,
+          originalTitle: rg.title,
+          year: rg["first-release-date"] ? rg["first-release-date"].slice(0, 4) : "",
+          type: "music",
+          description: artist ? `Album by ${artist}` : "Music release",
+          score: (rg.score || 85) - idx * 3,
+          raw: rg,
+          links: [{ label: "MusicBrainz", url: `https://musicbrainz.org/release-group/${rg.id}` }]
+        };
+      });
+    }
+
+    async function hydrateMusicBrainz(candidate) {
+      const rg = candidate.raw || {};
+      const artists = (rg["artist-credit"] || []).map((a) => a.name);
+      return {
+        ...candidate,
+        identification: uniqueTerms([rg.title]),
+        characters: uniqueTerms(artists),
+        terminology: uniqueTerms((rg.tags || []).map((t) => t.name))
+      };
+    }
+
+    // Adapter E: Wikidata (Cross-Media Multilingual Graph — Films, Games, Events, Series, Books)
+    function claimIds(entity, prop) {
+      return (entity.claims?.[prop] || []).map((c) => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    }
+    function claimStrings(entity, prop) {
+      return (entity.claims?.[prop] || []).map((c) => c.mainsnak?.datavalue?.value).filter((v) => typeof v === "string");
+    }
+    function claimYear(entity, prop) {
+      const time = entity.claims?.[prop]?.[0]?.mainsnak?.datavalue?.value?.time;
+      if (!time) return "";
+      const match = time.match(/([+-]\d{4})/);
+      return match ? match[1].replace("+", "") : "";
+    }
+
+    async function fetchWikidataLabels(ids, languages) {
+      if (!ids.length) return {};
+      const slice = uniqueTerms(ids).slice(0, 50);
+      const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${slice.join("|")}&props=labels|aliases&languages=${languages.join("|")}&format=json&origin=*`;
+      const data = await fetchWithTimeout(url);
+      const out = {};
+      Object.values(data.entities || {}).forEach((ent) => {
+        out[ent.id] = uniqueTerms([
+          ...languages.map((l) => ent.labels?.[l]?.value),
+          ...languages.flatMap((l) => (ent.aliases?.[l] || []).map((a) => a.value))
+        ]);
+      });
+      return out;
+    }
+
+    async function searchWikidata(query, targetType) {
+      const preferredLangs = uniqueTerms([
+        currentUiLang.split("-")[0],
+        $("language").value.split("-")[0],
+        "en", "it", "es", "fr", "de", "ja"
+      ]).filter((l) => l !== "all" && l !== "both");
+
+      const searchLangs = uniqueTerms([preferredLangs[0], "en", "it"]).slice(0, 3);
+      const displayLang = preferredLangs[0] || "en";
+
+      const typeHints = {
+        film: /film|movie|pellicola/i,
+        series: /television|tv series|serie televisiva|miniseries/i,
+        game: /video game|videogioco|juego/i,
+        anime: /anime|animated series/i,
+        manga: /manga|comic/i,
+        book: /novel|book|romanzo|libro/i,
+        music: /album|song|single/i,
+        event: /tournament|championship|cup|olympic|grand prix|wrestlemania|super bowl/i
+      };
+
+      const candidateMap = new Map();
+      const normQuery = normalizeText(query);
+
+      await Promise.all(searchLangs.map(async (sLang) => {
+        const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(query)}&language=${sLang}&uselang=${displayLang}&type=item&limit=8&format=json&origin=*`;
+        const data = await fetchWithTimeout(url).catch(() => ({ search: [] }));
+        (data.search || []).forEach((item, idx) => {
+          const desc = item.description || "";
+          const normLabel = normalizeText(item.label);
+          const normMatch = normalizeText(item.match?.text || item.label);
+          let score = (normLabel === normQuery || normMatch === normQuery) ? 85 : (normLabel.includes(normQuery) || normMatch.includes(normQuery)) ? 65 : 45;
+          if (typeHints[targetType]?.test(desc)) score += 25;
+          if (/film|series|game|novel|manga|anime|album|championship/i.test(desc)) score += 10;
+          score -= idx * 3;
+
+          const existing = candidateMap.get(item.id);
+          if (!existing || score > existing.score) {
+            candidateMap.set(item.id, {
+              provider: "Wikidata",
+              providerId: item.id,
+              title: item.label,
+              originalTitle: item.match?.text || item.label,
+              year: "",
+              type: targetType,
+              description: desc,
+              score,
+              raw: item,
+              links: [{ label: "Wikidata", url: `https://www.wikidata.org/wiki/${item.id}` }]
+            });
+          }
+        });
+      }));
+
+      return [...candidateMap.values()].sort((a, b) => b.score - a.score);
+    }
+
+    async function hydrateWikidata(candidate) {
+      const uiLang = currentUiLang.split("-")[0];
+      const packLang = $("language").value.split("-")[0];
+      const priorityLangs = uniqueTerms([
+        uiLang,
+        packLang !== "all" && packLang !== "both" ? packLang : null,
+        "en",
+        "it"
+      ]).filter(Boolean);
+
+      const languages = uniqueTerms([
+        ...priorityLangs,
+        ...Object.keys(languagePacks).map((c) => c.split("-")[0])
+      ]);
+      const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${candidate.providerId}&props=labels|aliases|descriptions|claims&languages=${languages.join("|")}&format=json&origin=*`;
+      const data = await fetchWithTimeout(url);
+      const entity = data.entities?.[candidate.providerId];
+      if (!entity) return candidate;
+
+      const franchiseIds = uniqueTerms(["P179", "P361", "P155", "P156", "P144"].flatMap((p) => claimIds(entity, p)));
+      const peopleIds = uniqueTerms(["P674", "P161", "P57", "P50", "P170", "P175", "P725"].flatMap((p) => claimIds(entity, p))).slice(0, 40);
+      const termIds = uniqueTerms(["P840", "P1074", "P1434"].flatMap((p) => claimIds(entity, p))).slice(0, 24);
+
+      const labelMap = await fetchWikidataLabels([...franchiseIds, ...peopleIds, ...termIds], languages);
+
+      const preferredTitle =
+        priorityLangs.map((l) => entity.labels?.[l]?.value).find(Boolean) ||
+        candidate.originalTitle ||
+        candidate.title;
+
+      const ownTitles = uniqueTerms([
+        preferredTitle,
+        ...priorityLangs.map((l) => entity.labels?.[l]?.value),
+        ...languages.map((l) => entity.labels?.[l]?.value),
+        ...languages.flatMap((l) => (entity.aliases?.[l] || []).map((a) => a.value)),
+        candidate.title
+      ]);
+
+      const imdbId = claimStrings(entity, "P345")[0];
+      const year = claimYear(entity, "P577") || claimYear(entity, "P580") || candidate.year;
+      const links = [
+        imdbId ? { label: "IMDb", url: `https://www.imdb.com/title/${imdbId}/` } : null,
+        { label: "Wikidata", url: `https://www.wikidata.org/wiki/${candidate.providerId}` }
+      ].filter(Boolean);
+
+      return {
+        ...candidate,
+        title: preferredTitle,
+        year,
+        identification: uniqueTerms([...ownTitles, ...franchiseIds.flatMap((id) => labelMap[id] || [])]),
+        characters: uniqueTerms(peopleIds.flatMap((id) => labelMap[id] || [])),
+        terminology: filterSpecificLore(termIds.flatMap((id) => labelMap[id] || [])),
+        links
+      };
+    }
+
+    // Adapter E2: Wikipedia Entity & Prose Extraction (Enriches missing characters/lore)
+    async function enrichFromWikipedia(title, mediaType) {
+      const langs = uniqueTerms([currentUiLang.split("-")[0], "en"]).filter(Boolean);
+      const collected = { identification: [], characters: [], terminology: [], links: [] };
+
+      for (const lang of langs) {
+        try {
+          const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title)}&srlimit=1&format=json&origin=*`;
+          const searchRes = await fetchWithTimeout(searchUrl);
+          const hit = searchRes?.query?.search?.[0];
+          if (!hit) continue;
+
+          const pageTitle = hit.title;
+          collected.identification.push(pageTitle.replace(/\s*\([^)]*\)\s*$/, ""));
+          collected.links.push({
+            label: `Wikipedia (${lang.toUpperCase()})`,
+            url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(pageTitle.replaceAll(" ", "_"))}`
+          });
+
+          const extractUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|links&explaintext=1&exchars=2200&pllimit=80&titles=${encodeURIComponent(pageTitle)}&format=json&origin=*`;
+          const pageData = await fetchWithTimeout(extractUrl);
+          const page = Object.values(pageData?.query?.pages || {})[0];
+          const extract = page?.extract || "";
+          const links = (page?.links || []).map((l) => l.title).filter(Boolean);
+
+          // Extract proper-noun entities from linked articles (excluding meta/list pages)
+          const cleanLinks = links.filter((l) =>
+            !/^(List of|Category:|Template:|Wikipedia:|File:|Portal:|PlayStation|Xbox|Nintendo|Microsoft Windows|GameCube|Dreamcast|IGN|GameSpot|Metacritic|Rotten Tomatoes)/i.test(l) &&
+            !isGenericLoreTerm(l)
+          );
+
+          if (mediaType !== "music") {
+            const charMatches = cleanLinks.filter((l) =>
+              /\b(Redfield|Wesker|Ashford|Burnside|Grimes|Dixon|Skywalker|Vader|Potter|Granger|Weasley|Parker|Wayne|Kent|Stark|Lannister|Targaryen|Atreides|Harkonnen|Mario|Luigi|Link|Zelda|Sonic|Kratos|Snake|Leon|Claire|Jill|Chris|Ada)\b/i.test(l) ||
+              /^[A-Z][\p{L}'-]+(?:\s+[A-Z][\p{L}'-]+){1,2}$/u.test(l)
+            );
+            collected.characters.push(...charMatches.slice(0, 18));
+
+            const loreMatches = cleanLinks.filter((l) =>
+              /\b(Island|Facility|Corporation|Virus|Order|Empire|Kingdom|City|Planet|Tower|Vault|Sector|Syndicate|Clan|Faction|Sword|Artifact|Relic|Station|Lab|Base)\b/i.test(l)
+            );
+            collected.terminology.push(...loreMatches.slice(0, 16));
+          }
+
+          // Extract capitalized character/location phrases from plot/summary text
+          const capitalized = (extract.match(/\b[\p{Lu}][\p{Ll}]+(?:\s+[\p{Lu}][\p{Ll}]+){1,2}\b/gu) || [])
+            .filter((phrase) => !isGenericLoreTerm(phrase) && phrase.length <= 36);
+          if (mediaType === "music") {
+            collected.terminology.push(...capitalized.slice(0, 8));
+          }
+        } catch {
+          // Continue fallback across languages
+        }
+      }
+
+      return {
+        identification: uniqueTerms(collected.identification),
+        characters: uniqueTerms(collected.characters),
+        terminology: filterSpecificLore(collected.terminology),
+        links: collected.links
+      };
+    }
+
+    // Adapter F: Wikipedia Fallback Search
+    async function searchWikipedia(query, targetType) {
+      const lang = currentUiLang.split("-")[0] || "en";
+      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=info&format=json&origin=*`;
+      const data = await fetchWithTimeout(url);
+      const pages = Object.values(data.query?.pages || {}).sort((a, b) => a.index - b.index);
+      return pages.map((p, idx) => ({
+        provider: "Wikipedia",
+        providerId: String(p.pageid),
+        title: p.title.replace(/\s*\([^)]*\)\s*$/, ""),
+        originalTitle: p.title,
+        year: "",
+        type: targetType,
+        description: p.title,
+        score: 60 - idx * 6,
+        raw: p,
+        links: [{ label: "Wikipedia", url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replaceAll(" ", "_"))}` }]
+      }));
+    }
+
+    /* =========================================================================
+       5. INTELLIGENT MATCHING & DISAMBIGUATION ORCHESTRATOR
+       ========================================================================= */
+    let activeCandidates = [];
+    let selectedCandidateId = null;
+
+    function findCuratedMatches(query, mediaType) {
+      const norm = normalizeText(query);
+      if (norm.length < 2) return [];
+      return curatedKnowledgeBase
+        .filter((item) => {
+          const allNames = [item.title, ...item.aliases].map(normalizeText);
+          return allNames.some((n) => n === norm || n.includes(norm) || (norm.length >= 4 && norm.includes(n)));
+        })
+        .map((item) => ({
+          provider: "Curated KB",
+          providerId: item.id,
+          title: item.title,
+          originalTitle: item.originalTitle,
+          year: item.year,
+          type: item.type,
+          description: `${item.type.toUpperCase()} · ${item.characters.slice(0, 3).join(", ")}`,
+          score: item.type === mediaType ? 110 : 95,
+          hydratedData: item,
+          links: item.links || []
+        }));
+    }
+
+    async function runMediaSearch() {
+      const query = $("title").value.trim();
+      const mediaType = $("mediaType").value;
+
+      if (query.length < 2) {
+        setRecognition(t("statusMinChars"), "warning");
+        return;
+      }
+
+      setRecognition(t("statusSearching"), "searching");
+      $("candidatesBox").hidden = true;
+      $("sourceLinks").replaceChildren();
+
+      const localMatches = findCuratedMatches(query, mediaType);
+
+      if (!navigator.onLine) {
+        if (localMatches.length) {
+          handleSearchResults(localMatches, query);
+        } else {
+          applyFallbackTitleOnly(query);
+        }
+        return;
+      }
+
+      const tasks = [];
+      if (mediaType === "series") {
+        tasks.push(searchTVmaze(query).catch(() => []));
+        tasks.push(searchWikidata(query, "series").catch(() => []));
+      } else if (mediaType === "anime" || mediaType === "manga") {
+        tasks.push(searchAniList(query, mediaType).catch(() => []));
+        tasks.push(searchWikidata(query, mediaType).catch(() => []));
+      } else if (mediaType === "book") {
+        tasks.push(searchOpenLibrary(query).catch(() => []));
+        tasks.push(searchWikidata(query, "book").catch(() => []));
+      } else if (mediaType === "music") {
+        tasks.push(searchMusicBrainz(query).catch(() => []));
+        tasks.push(searchWikidata(query, "music").catch(() => []));
+      } else {
+        tasks.push(searchWikidata(query, mediaType).catch(() => []));
+      }
+
+      const providerGroups = await Promise.all(tasks);
+      let combined = [...localMatches, ...providerGroups.flat()];
+
+      if (!combined.length) {
+        const wiki = await searchWikipedia(query, mediaType).catch(() => []);
+        combined = wiki;
+      }
+
+      const deduped = [];
+      const seenKeys = new Set();
+      combined
+        .sort((a, b) => b.score - a.score)
+        .forEach((c) => {
+          const key = `${normalizeText(c.title)}|${c.year}|${c.provider}`;
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            deduped.push(c);
+          }
+        });
+
+      handleSearchResults(deduped.slice(0, 8), query);
+    }
+
+    function handleSearchResults(candidates, query) {
+      if (!candidates.length) {
+        applyFallbackTitleOnly(query);
+        return;
+      }
+
+      activeCandidates = candidates;
+
+      if (candidates.length === 1) {
+        selectAndHydrateCandidate(candidates[0]);
+        return;
+      }
+
+      const top = candidates[0];
+      const second = candidates[1];
+      const exactTop = normalizeText(top.title) === normalizeText(query);
+      const exactSecond = normalizeText(second.title) === normalizeText(query);
+
+      renderCandidatesGrid(candidates);
+
+      if (exactTop && !exactSecond && (top.score - second.score >= 25)) {
+        selectAndHydrateCandidate(top);
+      } else {
+        setRecognition(t("statusAmbiguous", { count: candidates.length }), "warning");
+      }
+    }
+
+    function renderCandidatesGrid(candidates) {
+      const grid = $("candidatesGrid");
+      grid.replaceChildren();
+
+      candidates.forEach((cand) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "candidate-card" + (cand.providerId === selectedCandidateId ? " selected" : "");
+
+        const titleEl = document.createElement("span");
+        titleEl.className = "candidate-title";
+        titleEl.textContent = cand.title + (cand.year ? ` (${cand.year})` : "");
+
+        const metaEl = document.createElement("span");
+        metaEl.className = "candidate-meta";
+        metaEl.textContent = `${cand.type.toUpperCase()} · ${cand.provider}`;
+
+        const descEl = document.createElement("span");
+        descEl.className = "candidate-desc";
+        descEl.textContent = cand.description || cand.originalTitle || "";
+
+        btn.append(titleEl, metaEl, descEl);
+        btn.addEventListener("click", () => selectAndHydrateCandidate(cand));
+        grid.appendChild(btn);
+      });
+
+      $("candidatesBox").hidden = false;
+    }
+
+    async function selectAndHydrateCandidate(candidate) {
+      selectedCandidateId = candidate.providerId;
+      renderCandidatesGrid(activeCandidates);
+      setRecognition(t("statusRetrieving", { title: candidate.title, provider: candidate.provider }), "searching");
+
+      let enriched = candidate;
+      try {
+        if (candidate.hydratedData) {
+          enriched = { ...candidate, ...candidate.hydratedData };
+        } else if (candidate.provider === "TVmaze") {
+          enriched = await hydrateTVmaze(candidate);
+        } else if (candidate.provider === "AniList") {
+          enriched = await hydrateAniList(candidate);
+        } else if (candidate.provider === "OpenLibrary") {
+          enriched = await hydrateOpenLibrary(candidate);
+        } else if (candidate.provider === "MusicBrainz") {
+          enriched = await hydrateMusicBrainz(candidate);
+        } else if (candidate.provider === "Wikidata") {
+          enriched = await hydrateWikidata(candidate);
+        }
+      } catch {
+        // Graceful fallback to candidate summary
+      }
+
+      $("mediaType").value = enriched.type || $("mediaType").value;
+      const identList = uniqueTerms([enriched.title, enriched.originalTitle, ...(enriched.identification || [])]);
+      $("catIdentification").value = identList.join("\n");
+      $("catCharacters").value = uniqueTerms(enriched.characters || []).join("\n");
+      $("catTerminology").value = filterSpecificLore(enriched.terminology || []).join("\n");
+
+      recordCategoryProvenance({
+        identification: [candidate.provider],
+        characters: (enriched.characters || []).length ? [candidate.provider] : [],
+        terminology: (enriched.terminology || []).length ? [candidate.provider] : []
+      });
+
+      if (!$("blockName").value.trim() || $("blockName").dataset.autoGenerated === "true") {
+        $("blockName").value = enriched.title;
+        $("blockName").dataset.autoGenerated = "true";
+      }
+
+      const linksEl = $("sourceLinks");
+      linksEl.replaceChildren();
+      (enriched.links || []).forEach((lnk) => {
+        const a = document.createElement("a");
+        a.href = lnk.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${lnk.label} ↗`;
+        linksEl.appendChild(a);
+      });
+
+      const yearTag = enriched.year ? ` (${enriched.year})` : "";
+      setRecognition(t("statusMatched", { title: `${enriched.title}${yearTag}`, provider: enriched.provider }));
+      rebuildFilterFromCategories();
+
+      // Automatic secondary enrichment if characters or terminology are missing
+      const needsChars = parseLines($("catCharacters").value).length < 3;
+      const needsLore = parseLines($("catTerminology").value).length < 2;
+      if (navigator.onLine && (needsChars || needsLore) && enriched.type !== "music") {
+        enrichMissingMetadata(true);
+      }
+    }
+
+    async function enrichMissingMetadata(silent = false) {
+      const title = $("title").value.trim() || $("blockName").value.trim();
+      const mediaType = $("mediaType").value;
+      if (!title) return;
+
+      if (!silent) {
+        setRecognition(t("statusRetrieving", { title, provider: "Multi-Source Enrichment" }), "searching");
+      }
+
+      const currentIdent = parseLines($("catIdentification").value);
+      const currentChars = parseLines($("catCharacters").value);
+      const currentLore = parseLines($("catTerminology").value);
+
+      const sourcesUsed = {
+        identification: [...(categoryProvenance.identification || [])],
+        characters: [...(categoryProvenance.characters || [])],
+        terminology: [...(categoryProvenance.terminology || [])]
+      };
+
+      // 1. Try TVmaze for series if characters are thin
+      if (mediaType === "series" && currentChars.length < 4 && navigator.onLine) {
+        try {
+          const hits = await searchTVmaze(title);
+          if (hits[0]) {
+            const tv = await hydrateTVmaze(hits[0]);
+            if (tv.characters?.length) {
+              currentChars.push(...tv.characters);
+              sourcesUsed.characters.push("TVmaze");
+            }
+            if (tv.terminology?.length) {
+              currentLore.push(...tv.terminology);
+              sourcesUsed.terminology.push("TVmaze");
+            }
+          }
+        } catch {}
+      }
+
+      // 2. Try AniList for anime/manga if characters or titles are thin
+      if ((mediaType === "anime" || mediaType === "manga") && (currentChars.length < 4 || currentIdent.length < 3) && navigator.onLine) {
+        try {
+          const hits = await searchAniList(title, mediaType);
+          if (hits[0]) {
+            const ani = await hydrateAniList(hits[0]);
+            if (ani.identification?.length) {
+              currentIdent.push(...ani.identification);
+              sourcesUsed.identification.push("AniList");
+            }
+            if (ani.characters?.length) {
+              currentChars.push(...ani.characters);
+              sourcesUsed.characters.push("AniList");
+            }
+            if (ani.terminology?.length) {
+              currentLore.push(...ani.terminology);
+              sourcesUsed.terminology.push("AniList");
+            }
+          }
+        } catch {}
+      }
+
+      // 3. Wikipedia prose/entity enrichment fallback (avoids leaving game/book/film categories empty)
+      if ((currentChars.length < 3 || currentLore.length < 2) && navigator.onLine) {
+        const wikiEnriched = await enrichFromWikipedia(title, mediaType);
+        if (wikiEnriched.identification.length) {
+          currentIdent.push(...wikiEnriched.identification);
+          sourcesUsed.identification.push("Wikipedia");
+        }
+        if (currentChars.length < 3 && wikiEnriched.characters.length) {
+          currentChars.push(...wikiEnriched.characters);
+          sourcesUsed.characters.push("Wikipedia");
+        }
+        if (currentLore.length < 2 && wikiEnriched.terminology.length) {
+          currentLore.push(...wikiEnriched.terminology);
+          sourcesUsed.terminology.push("Wikipedia");
+        }
+      }
+
+      $("catIdentification").value = uniqueTerms(currentIdent).join("\n");
+      $("catCharacters").value = uniqueTerms(currentChars).join("\n");
+      $("catTerminology").value = filterSpecificLore(currentLore).join("\n");
+
+      recordCategoryProvenance(sourcesUsed);
+      rebuildFilterFromCategories();
+
+      if (!silent) {
+        setRecognition(t("statusMatched", { title, provider: "Enriched Sources" }));
+      }
+    }
+
+    function applyFallbackTitleOnly(query) {
+      $("catIdentification").value = generateTitleVariants(query).join("\n");
+      $("catCharacters").value = "";
+      $("catTerminology").value = "";
+      if (!$("blockName").value.trim() || $("blockName").dataset.autoGenerated === "true") {
+        $("blockName").value = query;
+        $("blockName").dataset.autoGenerated = "true";
+      }
+      setRecognition(t("statusNoMatch"), "warning");
+      rebuildFilterFromCategories();
+    }
+
+    function setRecognition(msg, state = "ok") {
+      const el = $("recognition");
+      el.textContent = msg;
+      el.className = "recognition" + (state === "searching" ? " searching" : state === "warning" ? " warning" : "");
+    }
+
+    /* =========================================================================
+       6. SPOILER DETECTION ENGINE & PROTECTION PROFILES (BUNKER VS BALANCED)
+       ========================================================================= */
+    function getContextualSpoilerWords() {
+      const selectedPack = $("language").value;
+      const isBunker = $("strength").value === "bunker";
+
+      const extractFromPack = (code) => {
+        const pack = languagePacks[code];
+        if (!pack) return [];
+        return isBunker ? [...pack.balanced, ...pack.bunker] : [...pack.balanced];
+      };
+
+      if (selectedPack === "all") {
+        return uniqueTerms(Object.keys(languagePacks).flatMap(extractFromPack));
+      }
+      if (selectedPack === "both") {
+        return uniqueTerms([...extractFromPack("en"), ...extractFromPack("it")]);
+      }
+      return uniqueTerms(extractFromPack(selectedPack));
+    }
+
+    function rebuildFilterFromCategories() {
+      const rawTitle = $("title").value.trim();
+      const identTerms = parseLines($("catIdentification").value);
+      const charTerms = parseLines($("catCharacters").value);
+      const loreTerms = parseLines($("catTerminology").value);
+      const customTerms = parseLines($("catCustom").value);
+      const isBunker = $("strength").value === "bunker";
+
+      const expandedTitles = uniqueTerms([
+        ...(rawTitle ? generateTitleVariants(rawTitle) : []),
+        ...identTerms,
+        ...(isBunker ? identTerms.flatMap(generateTitleVariants) : [])
+      ]);
+
+      const expandedCharacters = uniqueTerms(
+        charTerms.flatMap((name) => extractCharacterVariants(name, isBunker))
+      );
+
+      const keywords = uniqueTerms([
+        ...(isBunker ? expandedTitles : expandedTitles.slice(0, 6)),
+        ...expandedCharacters,
+        ...(isBunker ? loreTerms : loreTerms.slice(0, 12)),
+        ...customTerms
+      ]);
+
+      const topicWords = uniqueTerms([
+        ...expandedTitles,
+        ...expandedCharacters,
+        ...loreTerms,
+        ...customTerms
+      ]);
+
+      const spoilerWords = getContextualSpoilerWords();
+
+      setListState("keywords", keywords);
+      setListState("spoilerWords", spoilerWords);
+      setListState("topicWords", topicWords);
+
+      updateCompletenessIndicators();
+      updatePreviewAndValidation();
+      setStatus(t("statusUpdated"));
+    }
+
+    /* =========================================================================
+       6B. METADATA COMPLETENESS INDICATORS & SOURCE TRANSPARENCY
+       ========================================================================= */
+    let categoryProvenance = {
+      identification: [],
+      characters: [],
+      terminology: []
+    };
+
+    function recordCategoryProvenance(patch) {
+      categoryProvenance = {
+        identification: uniqueTerms([...(categoryProvenance.identification || []), ...(patch.identification || [])]),
+        characters: uniqueTerms([...(categoryProvenance.characters || []), ...(patch.characters || [])]),
+        terminology: uniqueTerms([...(categoryProvenance.terminology || []), ...(patch.terminology || [])])
+      };
+    }
+
+    function computeCompletenessLevel(count, thresholds) {
+      if (count === 0) return { labelKey: "compUnavailable", badgeClass: "red" };
+      if (count >= thresholds.complete) return { labelKey: "compComplete", badgeClass: "" };
+      if (count >= thresholds.partial) return { labelKey: "compPartial", badgeClass: "blue" };
+      return { labelKey: "compLimited", badgeClass: "amber" };
+    }
+
+    function renderSourceBar(containerId, sources, isManual) {
+      const el = $(containerId);
+      if (!el) return;
+      el.replaceChildren();
+
+      const pills = uniqueTerms(sources || []);
+      if (!pills.length && !isManual) return;
+
+      pills.forEach((src) => {
+        const pill = document.createElement("span");
+        pill.className = "source-pill";
+        pill.textContent = src;
+        el.appendChild(pill);
+      });
+
+      if (isManual) {
+        const manualPill = document.createElement("span");
+        manualPill.className = "source-pill";
+        manualPill.textContent = t("sourceManual");
+        el.appendChild(manualPill);
+      }
+    }
+
+    function updateCompletenessIndicators() {
+      const mediaType = $("mediaType").value;
+      const identCount = parseLines($("catIdentification").value).length;
+      const charCount = parseLines($("catCharacters").value).length;
+      const loreCount = parseLines($("catTerminology").value).length;
+      const customCount = parseLines($("catCustom").value).length;
+
+      const identLevel = computeCompletenessLevel(identCount, { complete: 4, partial: 2 });
+      const charThresholds = mediaType === "music" ? { complete: 1, partial: 1 } : { complete: 6, partial: 2 };
+      const charLevel = computeCompletenessLevel(charCount, charThresholds);
+      const loreThresholds = mediaType === "music" ? { complete: 2, partial: 1 } : { complete: 5, partial: 2 };
+      const loreLevel = computeCompletenessLevel(loreCount, loreThresholds);
+
+      const setBadge = (id, level, count) => {
+        const badge = $(id);
+        if (!badge) return;
+        badge.className = "category-badge" + (level.badgeClass ? ` ${level.badgeClass}` : "");
+        badge.textContent = `${t(level.labelKey)} (${count})`;
+      };
+
+      setBadge("completenessA", identLevel, identCount);
+      setBadge("completenessB", charLevel, charCount);
+      setBadge("completenessC", loreLevel, loreCount);
+
+      const badgeD = $("completenessD");
+      if (badgeD) {
+        badgeD.textContent = `${t("badgeAlwaysBlur")} (${customCount})`;
+      }
+
+      renderSourceBar("sourcesA", categoryProvenance.identification, identCount > 0 && !categoryProvenance.identification.length);
+      renderSourceBar("sourcesB", categoryProvenance.characters, charCount > 0 && !categoryProvenance.characters.length);
+      renderSourceBar("sourcesC", categoryProvenance.terminology, loreCount > 0 && !categoryProvenance.terminology.length);
+      renderSourceBar("sourcesD", [], customCount > 0);
+    }
+
+    /* =========================================================================
+       7. FILTER STATE, .NOLOOK SCHEMA PRESERVATION & VALIDATION
+       ========================================================================= */
+    function generateBlockId() {
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        const arr = new Uint8Array(6);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      return Math.random().toString(16).slice(2, 14).padEnd(12, "0");
+    }
+
+    let currentFilterState = {
+      id: generateBlockId(),
+      createdAt: new Date().toISOString(),
+      extraRootProps: {},
+      extraBlockProps: {},
+      keywords: [],
+      spoilerWords: [],
+      topicWords: []
+    };
+
+    function setListState(listKey, items) {
+      const clean = uniqueTerms(items);
+      currentFilterState[listKey] = clean;
+      $(listKey).value = clean.join("\n");
+      renderChipList(listKey);
+    }
+
+    function hasNonLatinScript(str) {
+      return /[^\u0000-\u024F\s\d\p{P}]/u.test(str);
+    }
+
+    function renderChipList(listKey) {
+      const containerMap = {
+        keywords: $("chipsKeywords"),
+        spoilerWords: $("chipsSpoilerWords"),
+        topicWords: $("chipsTopicWords")
+      };
+      const container = containerMap[listKey];
+      if (!container) return;
+
+      container.replaceChildren();
+      const items = currentFilterState[listKey];
+
+      items.forEach((term, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+
+        const label = document.createElement("span");
+        label.textContent = term;
+        label.title = term;
+        chip.appendChild(label);
+
+        if (hasNonLatinScript(term)) {
+          const badge = document.createElement("span");
+          badge.className = "tag-lang";
+          badge.textContent = "UNI";
+          chip.appendChild(badge);
+        }
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.setAttribute("aria-label", `Remove ${term}`);
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", () => {
+          const updated = items.filter((_, i) => i !== idx);
+          setListState(listKey, updated);
+          updatePreviewAndValidation();
+        });
+
+        chip.appendChild(removeBtn);
+        container.appendChild(chip);
+      });
+    }
+
+    function buildNoLookPayload() {
+      const now = new Date().toISOString();
+      const blockName = $("blockName").value.trim() || $("title").value.trim() || "Spoiler filter";
+      const iconChar = Array.from(blockName)[0]?.toUpperCase() || "S";
+
+      const block = {
+        ...currentFilterState.extraBlockProps,
+        id: currentFilterState.id,
+        name: blockName,
+        color: $("color").value || "teal",
+        iconText: iconChar,
+        iconName: currentFilterState.extraBlockProps.iconName ?? null,
+        presetId: currentFilterState.extraBlockProps.presetId ?? null,
+        keywords: uniqueTerms(currentFilterState.keywords),
+        spoilerWords: uniqueTerms(currentFilterState.spoilerWords),
+        topicWords: uniqueTerms(currentFilterState.topicWords),
+        sites: Array.isArray(currentFilterState.extraBlockProps.sites) ? currentFilterState.extraBlockProps.sites : [],
+        apps: Array.isArray(currentFilterState.extraBlockProps.apps) ? currentFilterState.extraBlockProps.apps : [],
+        allow: Array.isArray(currentFilterState.extraBlockProps.allow) ? currentFilterState.extraBlockProps.allow : [],
+        enabled: currentFilterState.extraBlockProps.enabled ?? true,
+        schedule: currentFilterState.extraBlockProps.schedule ?? { always: true },
+        lock: currentFilterState.extraBlockProps.lock ?? "none",
+        lockedUntil: currentFilterState.extraBlockProps.lockedUntil ?? null,
+        earlyUnlock: currentFilterState.extraBlockProps.earlyUnlock ?? "both",
+        waitMinutes: currentFilterState.extraBlockProps.waitMinutes ?? 30,
+        sentence: currentFilterState.extraBlockProps.sentence ?? "",
+        relockMinutes: currentFilterState.extraBlockProps.relockMinutes ?? 60,
+        emergencyPerMonth: currentFilterState.extraBlockProps.emergencyPerMonth ?? 3,
+        matchMode: currentFilterState.extraBlockProps.matchMode ?? "blur",
+        imageText: currentFilterState.extraBlockProps.imageText ?? false,
+        createdAt: currentFilterState.createdAt || now,
+        updatedAt: now
+      };
+
+      return {
+        ...currentFilterState.extraRootProps,
+        format: "nolook",
+        version: 1,
+        exportedAt: now,
+        blocks: [block]
+      };
+    }
+
+    function validateNoLookPayload(payload) {
+      if (!payload || payload.format !== "nolook" || payload.version !== 1) {
+        return { valid: false, error: "Invalid .nolook header or version." };
+      }
+      if (!Array.isArray(payload.blocks) || payload.blocks.length === 0) {
+        return { valid: false, error: "No filter blocks present." };
+      }
+      const b = payload.blocks[0];
+      if (!b.id || typeof b.name !== "string" || !b.name.trim()) {
+        return { valid: false, error: "Block ID and name are required." };
+      }
+      if (!Array.isArray(b.keywords) || !Array.isArray(b.spoilerWords) || !Array.isArray(b.topicWords)) {
+        return { valid: false, error: "Filter term arrays are malformed." };
+      }
+      return { valid: true };
+    }
+
+    function updatePreviewAndValidation() {
+      const payload = buildNoLookPayload();
+      const block = payload.blocks[0];
+      $("counts").textContent = t("countsTemplate", {
+        k: block.keywords.length,
+        s: block.spoilerWords.length,
+        t: block.topicWords.length
+      });
+      $("preview").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function setStatus(message, isError = false) {
+      const el = $("status");
+      el.textContent = message;
+      el.classList.toggle("error", isError);
+    }
+
+    /* =========================================================================
+       8. IMPORT, EXPORT & CLIPBOARD HANDLERS
+       ========================================================================= */
+    function downloadNoLookFile() {
+      const payload = buildNoLookPayload();
+      const validation = validateNoLookPayload(payload);
+      if (!validation.valid) {
+        setStatus(`Export blocked: ${validation.error}`, true);
+        return;
+      }
+
+      const safeFileName = (payload.blocks[0].name || "spoiler-filter")
+        .replace(/[^\p{L}\p{N}\-_ ]+/gu, "")
+        .trim()
+        .replace(/\s+/g, "-") || "spoiler-filter";
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${safeFileName}.nolook`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setStatus(t("statusExported", { file: `${safeFileName}.nolook` }));
+    }
+
+    async function copyFilterJson() {
+      const payload = buildNoLookPayload();
+      const validation = validateNoLookPayload(payload);
+      if (!validation.valid) {
+        setStatus(`Copy blocked: ${validation.error}`, true);
+        return;
+      }
+
+      const jsonText = JSON.stringify(payload, null, 2);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(jsonText);
+          setStatus(t("statusCopied"));
+          return;
+        }
+      } catch {}
+
+      const tempArea = document.createElement("textarea");
+      tempArea.value = jsonText;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      const ok = document.execCommand("copy");
+      tempArea.remove();
+      if (ok) {
+        setStatus(t("statusCopied"));
+      } else {
+        setStatus("Clipboard access restricted — use Download .nolook instead.", true);
+      }
+    }
+
+    async function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const rawText = await file.text();
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.blocks) || !parsed.blocks[0]) {
+          throw new Error("Missing blocks array.");
+        }
+        const block = parsed.blocks[0];
+        if (!Array.isArray(block.keywords) || !Array.isArray(block.spoilerWords) || !Array.isArray(block.topicWords)) {
+          throw new Error("Block is missing keywords, spoilerWords, or topicWords arrays.");
+        }
+
+        const { format, version, exportedAt, blocks, ...restRoot } = parsed;
+        const {
+          id, name, color, keywords, spoilerWords, topicWords, createdAt, updatedAt, ...restBlock
+        } = block;
+
+        currentFilterState = {
+          id: typeof id === "string" && id.trim() ? id : generateBlockId(),
+          createdAt: createdAt || new Date().toISOString(),
+          extraRootProps: restRoot,
+          extraBlockProps: restBlock,
+          keywords: uniqueTerms(keywords),
+          spoilerWords: uniqueTerms(spoilerWords),
+          topicWords: uniqueTerms(topicWords)
+        };
+
+        $("blockName").value = name || "Imported filter";
+        $("blockName").dataset.autoGenerated = "false";
+        $("title").value = name || "";
+        $("color").value = color || "teal";
+        $("catIdentification").value = name || "";
+        $("catCharacters").value = "";
+        $("catTerminology").value = "";
+        $("catCustom").value = uniqueTerms(keywords).join("\n");
+
+        setListState("keywords", currentFilterState.keywords);
+        setListState("spoilerWords", currentFilterState.spoilerWords);
+        setListState("topicWords", currentFilterState.topicWords);
+
+        updatePreviewAndValidation();
+        setStatus(`✓ Imported "${file.name}" (ID preserved: ${currentFilterState.id}).`);
+      } catch (err) {
+        setStatus(`Import error: ${err.message || "Malformed .nolook JSON file."}`, true);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    /* =========================================================================
+       9. LOCAL STORAGE FILTER LIBRARY (OFFLINE PERSISTENCE)
+       ========================================================================= */
+    const STORAGE_KEY_LIBRARY = "nolook_studio_library_v1";
+    const STORAGE_KEY_PREFS = "nolook_studio_prefs_v1";
+
+    function loadSavedLibrary() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LIBRARY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCurrentToLibrary() {
+      const payload = buildNoLookPayload();
+      const validation = validateNoLookPayload(payload);
+      if (!validation.valid) {
+        setStatus(`Cannot save: ${validation.error}`, true);
+        return;
+      }
+
+      const library = loadSavedLibrary();
+      const entry = {
+        savedAt: new Date().toISOString(),
+        mediaType: $("mediaType").value,
+        strength: $("strength").value,
+        languagePack: $("language").value,
+        categories: {
+          identification: $("catIdentification").value,
+          characters: $("catCharacters").value,
+          terminology: $("catTerminology").value,
+          custom: $("catCustom").value
+        },
+        payload
+      };
+
+      const existingIdx = library.findIndex((item) => item.payload?.blocks?.[0]?.id === payload.blocks[0].id);
+      if (existingIdx >= 0) {
+        library[existingIdx] = entry;
+      } else {
+        library.unshift(entry);
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY_LIBRARY, JSON.stringify(library));
+        renderLibrary();
+        setStatus(t("statusSaved", { name: payload.blocks[0].name }));
+      } catch {
+        setStatus("Browser storage quota exceeded. Export .nolook files to disk.", true);
+      }
+    }
+
+    function deleteFromLibrary(blockId) {
+      const library = loadSavedLibrary().filter((item) => item.payload?.blocks?.[0]?.id !== blockId);
+      localStorage.setItem(STORAGE_KEY_LIBRARY, JSON.stringify(library));
+      renderLibrary();
+      setStatus(t("statusDeleted"));
+    }
+
+    function loadFromLibrary(entry) {
+      const block = entry.payload.blocks[0];
+      const { format, version, exportedAt, blocks, ...restRoot } = entry.payload;
+      const { id, name, color, keywords, spoilerWords, topicWords, createdAt, updatedAt, ...restBlock } = block;
+
+      currentFilterState = {
+        id,
+        createdAt,
+        extraRootProps: restRoot,
+        extraBlockProps: restBlock,
+        keywords: uniqueTerms(keywords),
+        spoilerWords: uniqueTerms(spoilerWords),
+        topicWords: uniqueTerms(topicWords)
+      };
+
+      $("mediaType").value = entry.mediaType || "film";
+      $("strength").value = entry.strength || "bunker";
+      $("language").value = entry.languagePack || "both";
+      $("blockName").value = name;
+      $("blockName").dataset.autoGenerated = "false";
+      $("title").value = name;
+      $("color").value = color || "teal";
+
+      $("catIdentification").value = entry.categories?.identification || "";
+      $("catCharacters").value = entry.categories?.characters || "";
+      $("catTerminology").value = entry.categories?.terminology || "";
+      $("catCustom").value = entry.categories?.custom || "";
+
+      setListState("keywords", currentFilterState.keywords);
+      setListState("spoilerWords", currentFilterState.spoilerWords);
+      setListState("topicWords", currentFilterState.topicWords);
+      updatePreviewAndValidation();
+      setStatus(t("statusLoaded", { name }));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderLibrary() {
+      const library = loadSavedLibrary();
+      $("libraryCount").textContent = library.length === 1
+        ? t("savedFilterSingle")
+        : t("savedFiltersCount", { count: library.length });
+      const listEl = $("libraryList");
+      listEl.replaceChildren();
+
+      if (!library.length) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = t("noSavedFilters");
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const colorMap = {
+        teal: "#20c997", green: "#35e08a", purple: "#9775fa",
+        orange: "#ff922b", red: "#ff6b6b", blue: "#4dabf7"
+      };
+
+      library.forEach((entry) => {
+        const block = entry.payload.blocks[0];
+        const card = document.createElement("div");
+        card.className = "library-item";
+
+        const header = document.createElement("div");
+        header.className = "library-item-header";
+
+        const swatch = document.createElement("span");
+        swatch.className = "color-swatch";
+        swatch.style.background = colorMap[block.color] || "#35e08a";
+
+        const title = document.createElement("span");
+        title.className = "library-item-title";
+        title.textContent = block.name;
+
+        header.append(swatch, title);
+
+        const meta = document.createElement("div");
+        meta.className = "library-item-meta";
+        meta.textContent = t("countsTemplate", {
+          k: block.keywords.length,
+          s: block.spoilerWords.length,
+          t: block.topicWords.length
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "library-item-actions";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "ghost small-btn";
+        loadBtn.textContent = t("loadAndEdit");
+        loadBtn.addEventListener("click", () => loadFromLibrary(entry));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger small-btn";
+        delBtn.textContent = t("delete");
+        delBtn.addEventListener("click", () => deleteFromLibrary(block.id));
+
+        actions.append(loadBtn, delBtn);
+        card.append(header, meta, actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    function resetToFreshFilter() {
+      currentFilterState = {
+        id: generateBlockId(),
+        createdAt: new Date().toISOString(),
+        extraRootProps: {},
+        extraBlockProps: {},
+        keywords: [],
+        spoilerWords: getContextualSpoilerWords(),
+        topicWords: []
+      };
+      $("title").value = "";
+      $("blockName").value = "";
+      $("blockName").dataset.autoGenerated = "true";
+      $("catIdentification").value = "";
+      $("catCharacters").value = "";
+      $("catTerminology").value = "";
+      $("catCustom").value = "";
+      $("candidatesBox").hidden = true;
+      $("sourceLinks").replaceChildren();
+      setRecognition("");
+
+      setListState("keywords", []);
+      setListState("spoilerWords", currentFilterState.spoilerWords);
+      setListState("topicWords", []);
+      updatePreviewAndValidation();
+      setStatus(t("statusFresh"));
+    }
+
+    /* =========================================================================
+       10. OFFLINE SERVICE WORKER REGISTRATION
+       ========================================================================= */
+    function initOfflineSupport() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#07110d"/><rect x="18" y="34" width="92" height="16" rx="8" fill="#35e08a"/><rect x="18" y="58" width="70" height="16" rx="8" fill="#f4fff8" opacity="0.75"/><rect x="18" y="82" width="52" height="16" rx="8" fill="#35e08a" opacity="0.6"/></svg>`;
+      const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+      $("pwa-icon").href = iconDataUrl;
+
+      const manifest = {
+        name: "NoLook Filter Studio",
+        short_name: "NoLook Studio",
+        description: "Create, edit, and export spoiler-protection filters compatible with NoLook.",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#07110d",
+        theme_color: "#07110d",
+        icons: [{ src: iconDataUrl, sizes: "128x128", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      $("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        const swCode = `
+          const CACHE = "nolook-studio-v1";
+          self.addEventListener("install", (e) => {
+            e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./"])).catch(() => {}));
+            self.skipWaiting();
+          });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+            e.respondWith(
+              fetch(e.request).then((res) => {
+                const clone = res.clone();
+                caches.open(CACHE).then((c) => c.put(e.request, clone));
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      const updateNetworkBadge = () => {
+        const online = navigator.onLine;
+        const badge = $("networkBadge");
+        badge.className = "badge " + (online ? "online" : "offline");
+        $("networkText").textContent = online ? t("onlineStatus") : t("offlineStatus");
+      };
+      window.addEventListener("online", updateNetworkBadge);
+      window.addEventListener("offline", updateNetworkBadge);
+      updateNetworkBadge();
+    }
+
+    /* =========================================================================
+       11. UI INITIALIZATION & EVENT WIRING
+       ========================================================================= */
+    function populateLanguageSelectors() {
+      const uiSelect = $("uiLanguage");
+      uiSelect.replaceChildren();
+      Object.entries(uiTranslations).forEach(([code, data]) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = data.name;
+        uiSelect.appendChild(opt);
+      });
+
+      const packSelect = $("language");
+      const previousPack = packSelect.value || "both";
+      packSelect.replaceChildren();
+
+      const optAll = document.createElement("option");
+      optAll.value = "all";
+      optAll.textContent = t("allLanguages");
+
+      const optBoth = document.createElement("option");
+      optBoth.value = "both";
+      optBoth.textContent = t("englishItalian");
+
+      packSelect.append(optAll, optBoth);
+
+      Object.entries(languagePacks).forEach(([code, data]) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = data.name;
+        packSelect.appendChild(opt);
+      });
+      packSelect.value = previousPack;
+    }
+
+    function applyUiLanguage(langCode) {
+      currentUiLang = uiTranslations[langCode] ? langCode : "en";
+      document.documentElement.lang = currentUiLang;
+      document.documentElement.dir = currentUiLang === "ar" ? "rtl" : "ltr";
+
+      // Update selectors first so option labels match the active language
+      populateLanguageSelectors();
+      $("uiLanguage").value = currentUiLang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key) el.placeholder = t(key);
+      });
+
+      const isBulkHidden = $("textEditorGrid").hidden;
+      $("toggleEditorMode").textContent = isBulkHidden ? t("switchBulkMode") : t("switchChipMode");
+
+      // Keep chip remove buttons localized to the active UI language
+      ["keywords", "spoilerWords", "topicWords"].forEach((key) => renderChipList(key));
+
+      renderLibrary();
+      updatePreviewAndValidation();
+
+      const online = navigator.onLine;
+      $("networkText").textContent = online ? t("onlineStatus") : t("offlineStatus");
+
+      try {
+        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({ uiLang: currentUiLang }));
+      } catch {}
+    }
+
+    function setupChipAddition() {
+      const bindAdd = (inputId, targetKey) => {
+        const input = $(inputId);
+        const addAction = () => {
+          const val = input.value.trim();
+          if (!val) return;
+          setListState(targetKey, [...currentFilterState[targetKey], val]);
+          updatePreviewAndValidation();
+          input.value = "";
+          input.focus();
+        };
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addAction();
+          }
+        });
+        document.querySelector(`[data-add-target="${targetKey}"]`)?.addEventListener("click", addAction);
+      };
+
+      bindAdd("addKeywordInput", "keywords");
+      bindAdd("addSpoilerInput", "spoilerWords");
+      bindAdd("addTopicInput", "topicWords");
+    }
+
+    function initApp() {
+      let savedLang = null;
+      try {
+        savedLang = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || "{}").uiLang;
+      } catch {}
+      const navLang = navigator.language?.split("-")[0];
+      const initialLang = uiTranslations[savedLang] ? savedLang : (uiTranslations[navLang] ? navLang : "en");
+      applyUiLanguage(initialLang);
+
+      const datalist = $("titleSuggestions");
+      curatedKnowledgeBase.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.title;
+        datalist.appendChild(opt);
+      });
+
+      $("uiLanguage").addEventListener("change", (e) => applyUiLanguage(e.target.value));
+
+      let debounceTimer = null;
+      $("title").addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          if ($("title").value.trim().length >= 3) runMediaSearch();
+        }, 650);
+      });
+      $("title").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(debounceTimer);
+          runMediaSearch();
+        }
+      });
+      $("searchBtn").addEventListener("click", () => {
+        clearTimeout(debounceTimer);
+        runMediaSearch();
+      });
+      $("closeCandidatesBtn").addEventListener("click", () => {
+        $("candidatesBox").hidden = true;
+      });
+
+      $("mediaType").addEventListener("change", () => {
+        if ($("title").value.trim().length >= 2) runMediaSearch();
+      });
+      $("strength").addEventListener("change", rebuildFilterFromCategories);
+      $("language").addEventListener("change", rebuildFilterFromCategories);
+      $("generate").addEventListener("click", rebuildFilterFromCategories);
+      $("enrichBtn").addEventListener("click", () => enrichMissingMetadata(false));
+      $("resetStudioBtn").addEventListener("click", resetToFreshFilter);
+
+      $("blockName").addEventListener("input", () => {
+        $("blockName").dataset.autoGenerated = "false";
+        updatePreviewAndValidation();
+      });
+      $("color").addEventListener("change", updatePreviewAndValidation);
+
+      ["catIdentification", "catCharacters", "catTerminology", "catCustom"].forEach((id) => {
+        $(id).addEventListener("input", () => {
+          updateCompletenessIndicators();
+          rebuildFilterFromCategories();
+        });
+      });
+
+      setupChipAddition();
+
+      $("download").addEventListener("click", downloadNoLookFile);
+      $("saveLocalBtn").addEventListener("click", saveCurrentToLibrary);
+      $("copyJson").addEventListener("click", copyFilterJson);
+      $("importFile").addEventListener("change", handleImportFile);
+
+      $("privacyBtn").addEventListener("click", () => $("privacyDialog").showModal());
+      $("closePrivacyBtn").addEventListener("click", () => $("privacyDialog").close());
+
+      initOfflineSupport();
+      renderLibrary();
+      setListState("spoilerWords", getContextualSpoilerWords());
+      updateCompletenessIndicators();
+      updatePreviewAndValidation();
+      setStatus(t("statusReady"));
+    }
+
+    initApp();
+  })();
+  </script>
+</body>
+</html>

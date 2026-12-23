@@ -10,6 +10,16 @@ NoLook Filter Studio helps you create a `.nolook` filter without typing every ke
 
 You can adjust the protection level, language packs and every generated list before downloading the finished file.
 
+## How to open NoLook Filter Studio
+
+### Online (recommended)
+
+Open [https://sandwichpower.github.io/nolook-filter-studio/](https://sandwichpower.github.io/nolook-filter-studio/) in your browser. No account, download or installation is required.
+
+### Offline
+
+Download [`NoLook_Filter_Studio.html`](NoLook_Filter_Studio.html) from this repository and open it with a modern web browser.
+
 ## Features
 
 ### Build keyword and spoiler lists

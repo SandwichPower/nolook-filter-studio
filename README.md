@@ -34,6 +34,20 @@ Inspect and fine-tune the franchise terms, characters, actors, phrases and final
 
 Keep a local library of filters, reopen them later and export them again whenever you need them.
 
+## Importing a `.nolook` file into NoLook
+
+1. On the NoLook home screen, click the QR code icon in the top-right corner.
+
+   ![Open the QR code screen from the NoLook home screen](docs/images/import-step-1.png)
+
+2. Click **Import blocks** and select the `.nolook` file created with NoLook Filter Studio.
+
+   ![Import blocks in NoLook](docs/images/import-step-2.png)
+
+3. The filter created with NoLook Filter Studio will now appear among your blocks.
+
+   ![Imported block in NoLook](docs/images/import-step-3.png)
+
 ## Platforms
 
 | Platform | Support |

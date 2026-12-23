@@ -2,7 +2,7 @@
 
 Build ready-to-import NoLook spoiler filters for films, series, games, anime, books, music and events.
 
-[Open NoLook Filter Studio](NoLook_Filter_Studio.html)
+[Open NoLook Filter Studio](https://sandwichpower.github.io/nolook-filter-studio/)
 
 ![NoLook Filter Studio](docs/images/filter-studio.png)
 

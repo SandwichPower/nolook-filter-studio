@@ -1,5 +1,7 @@
 > **Personal project:** This version may contain translation issues and is not perfect. It was made solely as a personal project.
 
+> **Built with AI assistance:** This project was designed and directed by me, with code generated and reviewed with the help of AI tools. I test and approve every release before publishing it.
+
 Build ready-to-import NoLook spoiler filters for films, series, games, anime, books, music and events.
 
 [Open NoLook Filter Studio](https://sandwichpower.github.io/nolook-filter-studio/)

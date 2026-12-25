@@ -1,4 +1,4 @@
-> **Personal project:** This version may contain translation issues and is not perfect. It was made solely as a personal project.
+> **Personal project:** Translations may not be perfect yet — corrections are welcome via an issue. It was made solely as a personal project.
 
 > **Built with AI assistance:** This project was designed and directed by me, with code generated and reviewed with the help of AI tools. I test and approve every release before publishing it.
 

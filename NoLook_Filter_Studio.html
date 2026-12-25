@@ -692,8 +692,8 @@
         </div>
         <div class="actions" style="margin-top: 0;">
           <button class="ghost small-btn" id="resetStudioBtn" type="button" data-i18n="newEmptyFilter">New empty filter</button>
-          <button class="ghost small-btn" id="undoBtn" type="button">Undo</button>
-          <button class="ghost small-btn" id="redoBtn" type="button">Redo</button>
+          <button class="ghost small-btn" id="undoBtn" type="button" data-i18n="undo">Undo</button>
+          <button class="ghost small-btn" id="redoBtn" type="button" data-i18n="redo">Redo</button>
         </div>
       </div>
 
@@ -759,7 +759,7 @@
             <option value="teal" data-i18n="teal">Teal</option>
             <option value="violet" data-i18n="purple">Violet</option>
             <option value="peach" data-i18n="orange">Peach</option>
-            <option value="grey">Grey</option>
+            <option value="grey" data-i18n="grey">Grey</option>
           </select>
         </label>
       </div>
@@ -923,8 +923,8 @@
   <dialog id="confirmDialog" aria-labelledby="confirmText">
     <p id="confirmText">Changing Media Type clears the current filter. You can bring it back with Undo.</p>
     <div class="actions" style="justify-content: flex-end;">
-      <button class="ghost small-btn" id="confirmNo" type="button" autofocus>Cancel</button>
-      <button class="primary small-btn" id="confirmYes" type="button">Clear filter</button>
+      <button class="ghost small-btn" id="confirmNo" type="button" autofocus data-i18n="confirmCancel">Cancel</button>
+      <button class="primary small-btn" id="confirmYes" type="button" data-i18n="confirmClear">Clear filter</button>
     </div>
   </dialog>
 
@@ -1077,6 +1077,23 @@
         red: "Red",
         blue: "Blue",
         generate: "Rebuild filter from metadata",
+        grey: "Grey",
+        undo: "Undo",
+        redo: "Redo",
+        confirmCancel: "Cancel",
+        confirmClear: "Clear filter",
+        confirmMediaType: "Changing Media Type clears the current filter. You can bring it back with Undo.",
+        confirmSwitchTitle: "Switching to a different match: generated metadata will be replaced; your manual/custom terms will be kept. You can restore with Undo.",
+        confirmNewFilter: "Starting a new empty filter clears the current filter. You can bring it back with Undo.",
+        statusUndone: "Undone.",
+        statusRedone: "Redone.",
+        statusDraftRestored: "Draft restored.",
+        statusClipboardRestricted: "Clipboard access restricted — use Download .nolook instead.",
+        statusRebuilt: "Rebuilt: {added} added, {removed} removed. Your manual changes were kept.",
+        statusExportBlocked: "Export blocked: {error}",
+        statusCopyBlocked: "Copy blocked: {error}",
+        statusImported: "✓ Imported \"{file}\" ({count} block(s); settings from the first). Export gets a new ID: import it, then delete the old block in NoLook.",
+        statusImportError: "Import error: {error}",
         enrichMetadata: "Enrich missing metadata",
         compComplete: "Complete",
         compPartial: "Partial",
@@ -1115,7 +1132,6 @@
         addTopicPlaceholder: "Add topic context…",
         add: "Add",
         download: "Download .nolook",
-        saveLocal: "Save to Browser Library",
         copyJson: "Copy JSON",
         import: "Import .nolook",
         previewJson: "Preview & validate exported .nolook JSON",
@@ -1185,10 +1201,27 @@
         teal: "Verde acqua",
         green: "Verde",
         purple: "Viola",
-        orange: "Arancione",
+        orange: "Pesca",
         red: "Rosso",
         blue: "Blu",
         generate: "Rigenera filtro dai metadati",
+        grey: "Grigio",
+        undo: "Annulla",
+        redo: "Ripeti",
+        confirmCancel: "Annulla",
+        confirmClear: "Cancella filtro",
+        confirmMediaType: "Cambiare il tipo di media cancella il filtro corrente. Puoi ripristinarlo con Annulla.",
+        confirmSwitchTitle: "Cambio di titolo: i metadati generati verranno sostituiti; i tuoi termini manuali e personalizzati saranno conservati. Puoi ripristinare con Annulla.",
+        confirmNewFilter: "Iniziare un nuovo filtro vuoto cancella il filtro corrente. Puoi ripristinarlo con Annulla.",
+        statusUndone: "Annullato.",
+        statusRedone: "Ripristinato.",
+        statusDraftRestored: "Bozza ripristinata.",
+        statusClipboardRestricted: "Accesso agli appunti limitato: usa Scarica .nolook.",
+        statusRebuilt: "Ricostruito: {added} aggiunti, {removed} rimossi. Le tue modifiche manuali sono state conservate.",
+        statusExportBlocked: "Esportazione bloccata: {error}",
+        statusCopyBlocked: "Copia bloccata: {error}",
+        statusImported: "✓ Importato \"{file}\" ({count} blocco/i; impostazioni dal primo). L'esportazione avrà un nuovo ID: importala, poi elimina il vecchio blocco in NoLook.",
+        statusImportError: "Errore di importazione: {error}",
         enrichMetadata: "Arricchisci metadati mancanti",
         compComplete: "Completa",
         compPartial: "Parziale",
@@ -1296,10 +1329,34 @@
         teal: "Verde azulado",
         green: "Verde",
         purple: "Morado",
-        orange: "Naranja",
+        orange: "Melocotón",
         red: "Rojo",
         blue: "Azul",
         generate: "Regenerar filtro",
+        grey: "Gris",
+        undo: "Deshacer",
+        redo: "Rehacer",
+        confirmCancel: "Cancelar",
+        confirmClear: "Borrar filtro",
+        confirmMediaType: "Cambiar el tipo de medio borra el filtro actual. Puedes recuperarlo con Deshacer.",
+        confirmSwitchTitle: "Cambio de título: los metadatos generados se sustituirán; tus términos manuales y personalizados se conservarán. Puedes restaurarlo con Deshacer.",
+        confirmNewFilter: "Empezar un filtro nuevo y vacío borra el filtro actual. Puedes recuperarlo con Deshacer.",
+        statusUndone: "Deshecho.",
+        statusRedone: "Rehecho.",
+        statusDraftRestored: "Borrador restaurado.",
+        statusClipboardRestricted: "Acceso al portapapeles restringido: usa Descargar .nolook.",
+        statusRebuilt: "Reconstruido: {added} añadidos, {removed} eliminados. Tus cambios manuales se conservaron.",
+        statusExportBlocked: "Exportación bloqueada: {error}",
+        statusCopyBlocked: "Copia bloqueada: {error}",
+        statusImported: "✓ Importado \"{file}\" ({count} bloque(s); ajustes del primero). La exportación tendrá un ID nuevo: impórtala y luego elimina el bloque antiguo en NoLook.",
+        statusImportError: "Error de importación: {error}",
+        enrichMetadata: "Completar metadatos faltantes",
+        compComplete: "Completa",
+        compPartial: "Parcial",
+        compLimited: "Limitada",
+        compUnavailable: "No disponible",
+        sourceManual: "Editado por el usuario",
+        sourceVerified: "Metadatos verificados",
         intelligenceStep: "02 · MOTOR DE DETECCIÓN DE SPOILERS",
         categorisedMetadata: "Metadatos y entidades categorizados",
         categoryAutoUpdateHint: "Edita cualquier categoría abajo; los cambios actualizan el filtro automáticamente.",
@@ -1400,10 +1457,34 @@
         teal: "Sarcelle",
         green: "Vert",
         purple: "Violet",
-        orange: "Orange",
+        orange: "Pêche",
         red: "Rouge",
         blue: "Bleu",
         generate: "Régénérer le filtre",
+        grey: "Gris",
+        undo: "Annuler",
+        redo: "Rétablir",
+        confirmCancel: "Annuler",
+        confirmClear: "Effacer le filtre",
+        confirmMediaType: "Changer le type de média efface le filtre actuel. Vous pouvez le récupérer avec Annuler.",
+        confirmSwitchTitle: "Changement de titre : les métadonnées générées seront remplacées ; vos termes manuels et personnalisés seront conservés. Vous pouvez restaurer avec Annuler.",
+        confirmNewFilter: "Commencer un nouveau filtre vide efface le filtre actuel. Vous pouvez le récupérer avec Annuler.",
+        statusUndone: "Annulé.",
+        statusRedone: "Rétabli.",
+        statusDraftRestored: "Brouillon restauré.",
+        statusClipboardRestricted: "Accès au presse-papiers restreint : utilisez Télécharger .nolook.",
+        statusRebuilt: "Reconstruit : {added} ajoutés, {removed} retirés. Vos modifications manuelles ont été conservées.",
+        statusExportBlocked: "Export bloqué : {error}",
+        statusCopyBlocked: "Copie bloquée : {error}",
+        statusImported: "✓ Importé « {file} » ({count} bloc(s) ; réglages du premier). L'export aura un nouvel ID : importez-le, puis supprimez l'ancien bloc dans NoLook.",
+        statusImportError: "Erreur d'import : {error}",
+        enrichMetadata: "Compléter les métadonnées manquantes",
+        compComplete: "Complète",
+        compPartial: "Partielle",
+        compLimited: "Limitée",
+        compUnavailable: "Indisponible",
+        sourceManual: "Modifié par l'utilisateur",
+        sourceVerified: "Métadonnées vérifiées",
         intelligenceStep: "02 · MOTEUR DE DÉTECTION DE SPOILERS",
         categorisedMetadata: "Métadonnées et entités catégorisées",
         categoryAutoUpdateHint: "Modifiez une catégorie ci-dessous ; le filtre NoLook se met à jour automatiquement.",
@@ -1504,10 +1585,34 @@
         teal: "Petrol",
         green: "Grün",
         purple: "Lila",
-        orange: "Orange",
+        orange: "Pfirsich",
         red: "Rot",
         blue: "Blau",
         generate: "Filter neu erstellen",
+        grey: "Grau",
+        undo: "Rückgängig",
+        redo: "Wiederholen",
+        confirmCancel: "Abbrechen",
+        confirmClear: "Filter löschen",
+        confirmMediaType: "Das Ändern des Medientyps löscht den aktuellen Filter. Mit Rückgängig kannst du ihn zurückholen.",
+        confirmSwitchTitle: "Titelwechsel: Generierte Metadaten werden ersetzt; deine manuellen und eigenen Begriffe bleiben erhalten. Mit Rückgängig kannst du alles wiederherstellen.",
+        confirmNewFilter: "Ein neuer leerer Filter löscht den aktuellen Filter. Mit Rückgängig kannst du ihn zurückholen.",
+        statusUndone: "Rückgängig gemacht.",
+        statusRedone: "Wiederholt.",
+        statusDraftRestored: "Entwurf wiederhergestellt.",
+        statusClipboardRestricted: "Zwischenablage eingeschränkt – nutze stattdessen .nolook herunterladen.",
+        statusRebuilt: "Neu erstellt: {added} hinzugefügt, {removed} entfernt. Deine manuellen Änderungen blieben erhalten.",
+        statusExportBlocked: "Export blockiert: {error}",
+        statusCopyBlocked: "Kopieren blockiert: {error}",
+        statusImported: "✓ „{file}“ importiert ({count} Block/Blöcke; Einstellungen vom ersten). Der Export erhält eine neue ID: importiere ihn und lösche dann den alten Block in NoLook.",
+        statusImportError: "Importfehler: {error}",
+        enrichMetadata: "Fehlende Metadaten ergänzen",
+        compComplete: "Vollständig",
+        compPartial: "Teilweise",
+        compLimited: "Eingeschränkt",
+        compUnavailable: "Nicht verfügbar",
+        sourceManual: "Vom Nutzer bearbeitet",
+        sourceVerified: "Geprüfte Metadaten",
         intelligenceStep: "02 · SPOILER-ERKENNUNGSMASCHINE",
         categorisedMetadata: "Kategorisierte Metadaten & Entitäten",
         categoryAutoUpdateHint: "Bearbeite eine Kategorie unten; Änderungen aktualisieren den NoLook-Filter automatisch.",
@@ -1608,10 +1713,34 @@
         teal: "Azul-petróleo",
         green: "Verde",
         purple: "Roxo",
-        orange: "Laranja",
+        orange: "Pêssego",
         red: "Vermelho",
         blue: "Azul",
         generate: "Regenerar filtro dos metadados",
+        grey: "Cinza",
+        undo: "Desfazer",
+        redo: "Refazer",
+        confirmCancel: "Cancelar",
+        confirmClear: "Apagar filtro",
+        confirmMediaType: "Mudar o tipo de média apaga o filtro atual. Pode recuperá-lo com Desfazer.",
+        confirmSwitchTitle: "Mudança de título: os metadados gerados serão substituídos; os seus termos manuais e personalizados serão mantidos. Pode restaurar com Desfazer.",
+        confirmNewFilter: "Começar um novo filtro vazio apaga o filtro atual. Pode recuperá-lo com Desfazer.",
+        statusUndone: "Desfeito.",
+        statusRedone: "Refeito.",
+        statusDraftRestored: "Rascunho restaurado.",
+        statusClipboardRestricted: "Acesso à área de transferência restrito: use Baixar .nolook.",
+        statusRebuilt: "Reconstruído: {added} adicionados, {removed} removidos. As suas alterações manuais foram mantidas.",
+        statusExportBlocked: "Exportação bloqueada: {error}",
+        statusCopyBlocked: "Cópia bloqueada: {error}",
+        statusImported: "✓ Importado \"{file}\" ({count} bloco(s); definições do primeiro). A exportação terá um novo ID: importe-a e depois elimine o bloco antigo no NoLook.",
+        statusImportError: "Erro de importação: {error}",
+        enrichMetadata: "Completar metadados em falta",
+        compComplete: "Completa",
+        compPartial: "Parcial",
+        compLimited: "Limitada",
+        compUnavailable: "Indisponível",
+        sourceManual: "Editado pelo utilizador",
+        sourceVerified: "Metadados verificados",
         intelligenceStep: "02 · MOTOR DE DETECÇÃO DE SPOILERS",
         categorisedMetadata: "Metadados e entidades categorizados",
         categoryAutoUpdateHint: "Edite qualquer categoria abaixo; as alterações atualizam o filtro NoLook automaticamente.",
@@ -1712,10 +1841,34 @@
         teal: "Бирюзовый",
         green: "Зелёный",
         purple: "Фиолетовый",
-        orange: "Оранжевый",
+        orange: "Персиковый",
         red: "Красный",
         blue: "Синий",
         generate: "Пересобрать фильтр из метаданных",
+        grey: "Серый",
+        undo: "Отменить",
+        redo: "Повторить",
+        confirmCancel: "Отмена",
+        confirmClear: "Очистить фильтр",
+        confirmMediaType: "Смена типа медиа очищает текущий фильтр. Его можно вернуть кнопкой «Отменить».",
+        confirmSwitchTitle: "Смена названия: сгенерированные метаданные будут заменены; ваши ручные и пользовательские термины сохранятся. Восстановить можно кнопкой «Отменить».",
+        confirmNewFilter: "Новый пустой фильтр очищает текущий. Его можно вернуть кнопкой «Отменить».",
+        statusUndone: "Отменено.",
+        statusRedone: "Повторено.",
+        statusDraftRestored: "Черновик восстановлен.",
+        statusClipboardRestricted: "Доступ к буферу обмена ограничен — используйте «Скачать .nolook».",
+        statusRebuilt: "Пересобрано: добавлено {added}, удалено {removed}. Ваши ручные изменения сохранены.",
+        statusExportBlocked: "Экспорт заблокирован: {error}",
+        statusCopyBlocked: "Копирование заблокировано: {error}",
+        statusImported: "✓ Импортировано «{file}» (блоков: {count}; настройки из первого). У экспорта будет новый ID: импортируйте его, затем удалите старый блок в NoLook.",
+        statusImportError: "Ошибка импорта: {error}",
+        enrichMetadata: "Дополнить недостающие метаданные",
+        compComplete: "Полная",
+        compPartial: "Частичная",
+        compLimited: "Ограниченная",
+        compUnavailable: "Недоступна",
+        sourceManual: "Изменено пользователем",
+        sourceVerified: "Проверенные метаданные",
         intelligenceStep: "02 · ДВИЖОК ОБНАРУЖЕНИЯ СПОЙЛЕРОВ",
         categorisedMetadata: "Категоризированные метаданные и сущности",
         categoryAutoUpdateHint: "Измените любую категорию ниже — фильтр NoLook обновится автоматически.",
@@ -1816,10 +1969,34 @@
         teal: "ティール",
         green: "グリーン",
         purple: "パープル",
-        orange: "オレンジ",
+        orange: "ピーチ",
         red: "レッド",
         blue: "ブルー",
         generate: "メタデータから再生成",
+        grey: "グレー",
+        undo: "元に戻す",
+        redo: "やり直す",
+        confirmCancel: "キャンセル",
+        confirmClear: "フィルターを消去",
+        confirmMediaType: "メディアタイプを変更すると現在のフィルターが消去されます。「元に戻す」で復元できます。",
+        confirmSwitchTitle: "タイトルの切り替え：生成されたメタデータは置き換えられます。手動・カスタム用語は保持されます。「元に戻す」で復元できます。",
+        confirmNewFilter: "新しい空のフィルターを開始すると現在のフィルターが消去されます。「元に戻す」で復元できます。",
+        statusUndone: "元に戻しました。",
+        statusRedone: "やり直しました。",
+        statusDraftRestored: "下書きを復元しました。",
+        statusClipboardRestricted: "クリップボードへのアクセスが制限されています。.nolook のダウンロードを使ってください。",
+        statusRebuilt: "再構築しました：{added} 件追加、{removed} 件削除。手動の変更は保持されました。",
+        statusExportBlocked: "エクスポートがブロックされました：{error}",
+        statusCopyBlocked: "コピーがブロックされました：{error}",
+        statusImported: "✓「{file}」をインポートしました（{count} ブロック、設定は最初のブロックから）。エクスポートには新しい ID が付きます。インポート後、NoLook で古いブロックを削除してください。",
+        statusImportError: "インポートエラー：{error}",
+        enrichMetadata: "不足しているメタデータを補完",
+        compComplete: "完全",
+        compPartial: "部分的",
+        compLimited: "限定的",
+        compUnavailable: "利用不可",
+        sourceManual: "ユーザー編集済み",
+        sourceVerified: "検証済みメタデータ",
         intelligenceStep: "02 · ネタバレ検出エンジン",
         categorisedMetadata: "分類済みメタデータとエンティティ",
         categoryAutoUpdateHint: "下のカテゴリを編集すると、NoLook フィルターが自動的に更新されます。",
@@ -1920,10 +2097,34 @@
         teal: "أخضر مزرق",
         green: "أخضر",
         purple: "بنفسجي",
-        orange: "برتقالي",
+        orange: "خوخي",
         red: "أحمر",
         blue: "أزرق",
         generate: "إعادة إنشاء المرشح",
+        grey: "رمادي",
+        undo: "تراجع",
+        redo: "إعادة",
+        confirmCancel: "إلغاء",
+        confirmClear: "مسح المرشح",
+        confirmMediaType: "تغيير نوع الوسائط يمسح المرشح الحالي. يمكنك استعادته بزر التراجع.",
+        confirmSwitchTitle: "تبديل العنوان: ستُستبدل البيانات الوصفية المُولّدة؛ وستُحفظ مصطلحاتك اليدوية والمخصصة. يمكنك الاستعادة بزر التراجع.",
+        confirmNewFilter: "بدء مرشح فارغ جديد يمسح المرشح الحالي. يمكنك استعادته بزر التراجع.",
+        statusUndone: "تم التراجع.",
+        statusRedone: "تمت الإعادة.",
+        statusDraftRestored: "تمت استعادة المسودة.",
+        statusClipboardRestricted: "الوصول إلى الحافظة مقيّد — استخدم تنزيل .nolook بدلًا من ذلك.",
+        statusRebuilt: "أُعيد البناء: أُضيف {added} وحُذف {removed}. حُفظت تغييراتك اليدوية.",
+        statusExportBlocked: "تم حظر التصدير: {error}",
+        statusCopyBlocked: "تم حظر النسخ: {error}",
+        statusImported: "✓ تم استيراد \"{file}\" ({count} كتلة؛ الإعدادات من الأولى). سيحصل التصدير على معرّف جديد: استورده ثم احذف الكتلة القديمة في NoLook.",
+        statusImportError: "خطأ في الاستيراد: {error}",
+        enrichMetadata: "إكمال البيانات الوصفية الناقصة",
+        compComplete: "كاملة",
+        compPartial: "جزئية",
+        compLimited: "محدودة",
+        compUnavailable: "غير متاحة",
+        sourceManual: "حرّره المستخدم",
+        sourceVerified: "بيانات وصفية موثّقة",
         intelligenceStep: "02 · محرك اكتشاف الحرق",
         categorisedMetadata: "البيانات الوصفية والكيانات المصنفة",
         categoryAutoUpdateHint: "عدّل أي فئة أدناه؛ يتم تحديث مرشح NoLook تلقائيًا.",
@@ -2854,7 +3055,7 @@
         Boolean(selectedCandidateId && selectedCandidateId !== candidate.providerId);
 
       if (isDifferentWork && hasManualOrCustomTerms()) {
-        const confirmed = await askClear("Switching to a different match: generated metadata will be replaced; your manual/custom terms will be kept. You can restore with Undo.");
+        const confirmed = await askClear(t("confirmSwitchTitle"));
         if (!confirmed) return;
       }
 
@@ -3133,7 +3334,7 @@
       Object.assign(st, { gen: next, manual, removed });
       updateCompletenessIndicators();
       updatePreviewAndValidation();
-      setStatus(`Rebuilt: ${plus} added, ${minus} removed. Your manual changes were kept.`);
+      setStatus(t("statusRebuilt", { added: plus, removed: minus }));
     }
 
     /* =========================================================================
@@ -3380,7 +3581,7 @@
       const payload = buildNoLookPayload();
       const validation = validateNoLookPayload(payload);
       if (!validation.valid) {
-        setStatus(`Export blocked: ${validation.error}`, true);
+        setStatus(t("statusExportBlocked", { error: validation.error }), true);
         return;
       }
 
@@ -3423,7 +3624,7 @@
       const payload = buildNoLookPayload();
       const validation = validateNoLookPayload(payload);
       if (!validation.valid) {
-        setStatus(`Copy blocked: ${validation.error}`, true);
+        setStatus(t("statusCopyBlocked", { error: validation.error }), true);
         return;
       }
 
@@ -3447,7 +3648,7 @@
       if (ok) {
         setStatus(t("statusCopied"));
       } else {
-        setStatus("Clipboard access restricted — use Download .nolook instead.", true);
+        setStatus(t("statusClipboardRestricted"), true);
       }
     }
 
@@ -3505,9 +3706,9 @@
         setListState("topicWords", currentFilterState.topicWords);
 
         updatePreviewAndValidation();
-        setStatus(`✓ Imported "${file.name}" (${parsed.blocks.length} block(s); settings from the first). Export gets a new ID: import it, then delete the old block in NoLook.`);
+        setStatus(t("statusImported", { file: file.name, count: parsed.blocks.length }));
       } catch (err) {
-        setStatus(`Import error: ${err.message || "Malformed .nolook JSON file."}`, true);
+        setStatus(t("statusImportError", { error: err.message || "Malformed .nolook JSON file." }), true);
       } finally {
         event.target.value = "";
       }
@@ -3726,7 +3927,7 @@
       }
     }
 
-    function askClear(message = "Changing Media Type clears the current filter. You can bring it back with Undo.") {
+    function askClear(message = t("confirmMediaType")) {
       const box = $("confirmDialog");
       $("confirmText").textContent = message;
       box.returnValue = "";
@@ -3753,7 +3954,7 @@
       }
       lastDraftAt = 0;
       lastDraftIsText = false;
-      setStatus(d < 0 ? "Undone." : "Redone.");
+      setStatus(d < 0 ? t("statusUndone") : t("statusRedone"));
     }
 
     function restoreDraft(raw) {
@@ -3781,7 +3982,7 @@
         updateCompletenessIndicators();
         updatePreviewAndValidation();
         if (s.keywords.length || d.f[0] || d.f.slice(6).some(Boolean)) {
-          setStatus("Draft restored.");
+          setStatus(t("statusDraftRestored"));
         }
         return true;
       } catch (e) {
@@ -3841,7 +4042,7 @@
       $("enrichBtn").addEventListener("click", () => enrichMissingMetadata(false));
       $("resetStudioBtn").addEventListener("click", async () => {
         if (currentFilterState.keywords.length || hasManualOrCustomTerms()) {
-          if (!(await askClear("Starting a new empty filter clears the current filter. You can bring it back with Undo."))) return;
+          if (!(await askClear(t("confirmNewFilter")))) return;
         }
         searchSeq++;
         resetToFreshFilter();

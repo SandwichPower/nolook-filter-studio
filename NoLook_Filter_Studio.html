@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#07110d">
   <meta name="description" content="Build, manage, and export ready-to-import NoLook spoiler filters for any film, series, game, anime, book, or album.">
   <title>NoLook Filter Studio</title>
-  <link id="pwa-manifest" rel="manifest">
   <link id="pwa-icon" rel="icon" type="image/svg+xml">
   <style>
     :root {
@@ -647,6 +646,8 @@
     }
 
     [dir="rtl"] .hero, [dir="rtl"] .panel, [dir="rtl"] .note, [dir="rtl"] .candidate-card { text-align: right; }
+    #textEditorGrid[hidden] { display: none !important; }
+    #undoBtn:disabled, #redoBtn:disabled { opacity: .45; cursor: default; }
   </style>
 </head>
 <body>
@@ -689,7 +690,11 @@
           <p class="step" data-i18n="buildStep">01 · DISCOVER & CONFIGURE</p>
           <h2 id="builder-title" data-i18n="avoiding">What are you avoiding?</h2>
         </div>
-        <button class="ghost small-btn" id="resetStudioBtn" type="button" data-i18n="newEmptyFilter">New empty filter</button>
+        <div class="actions" style="margin-top: 0;">
+          <button class="ghost small-btn" id="resetStudioBtn" type="button" data-i18n="newEmptyFilter">New empty filter</button>
+          <button class="ghost small-btn" id="undoBtn" type="button">Undo</button>
+          <button class="ghost small-btn" id="redoBtn" type="button">Redo</button>
+        </div>
       </div>
 
       <div class="grid two">
@@ -715,6 +720,7 @@
           </div>
           <datalist id="titleSuggestions"></datalist>
           <span class="recognition" id="recognition" role="status" aria-live="polite"></span>
+          <span id="providerStatus" role="status" aria-live="polite"></span>
           <span class="source-links" id="sourceLinks"></span>
         </label>
       </div>
@@ -751,11 +757,9 @@
           <span data-i18n="colour">Block colour</span>
           <select id="color">
             <option value="teal" data-i18n="teal">Teal</option>
-            <option value="green" data-i18n="green">Green</option>
-            <option value="purple" data-i18n="purple">Purple</option>
-            <option value="orange" data-i18n="orange">Orange</option>
-            <option value="red" data-i18n="red">Red</option>
-            <option value="blue" data-i18n="blue">Blue</option>
+            <option value="violet" data-i18n="purple">Violet</option>
+            <option value="peach" data-i18n="orange">Peach</option>
+            <option value="grey">Grey</option>
           </select>
         </label>
       </div>
@@ -910,11 +914,19 @@
       <ul>
         <li data-i18n="noteArch">Free Metadata Architecture (€0/month): Queries public CORS-enabled endpoints directly from your browser with local response caching and graceful fallback across Wikidata, TVmaze (TV series & cast), AniList (anime & manga), Open Library (books), MusicBrainz (albums & artists), and Wikipedia.</li>
         <li data-i18n="noteScript">Translation & Script Integrity: Preserves original Unicode scripts (Latin, Japanese, Korean, Chinese, Cyrillic, Arabic) without destructive ASCII stripping. Distinguishes official/metadata titles from contextual language packs.</li>
-        <li data-i18n="noteOffline">Offline Support: The editor remains usable offline via Service Worker caching, and filters are downloaded directly to your computer as .nolook files. Live database searches require an active internet connection.</li>
+        <li data-i18n="noteOffline">Offline: the downloaded file builds and exports filters without a connection. Search needs internet, and the online page is not available offline.</li>
       </ul>
       <p><span data-i18n="createdBy">NoLook was created by</span> <a href="https://github.com/ItsZedK" target="_blank" rel="noopener">ItsZedK</a>. <span data-i18n="disclaimer">This is an unofficial community tool and is not affiliated with NoLook.</span></p>
     </section>
   </main>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmText">
+    <p id="confirmText">Changing Media Type clears the current filter. You can bring it back with Undo.</p>
+    <div class="actions" style="justify-content: flex-end;">
+      <button class="ghost small-btn" id="confirmNo" type="button" autofocus>Cancel</button>
+      <button class="primary small-btn" id="confirmYes" type="button">Clear filter</button>
+    </div>
+  </dialog>
 
   <!-- Privacy & Data Sources Dialog -->
   <dialog id="privacyDialog">
@@ -922,7 +934,7 @@
     <p class="hint" style="margin-bottom: 12px;" data-i18n="privacyModalIntro">NoLook Filter Studio runs 100% locally in your browser with zero tracking, no accounts, and a €0/month operating budget.</p>
     <ul style="color: var(--muted); font-size: .88rem; padding-left: 18px; line-height: 1.6;">
       <li data-i18n="privacyItem1">What is sent externally: Only the search query you type is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).</li>
-      <li data-i18n="privacyItem2">Local storage: Filters are not stored in a browser library; when you export, .nolook files are downloaded directly to your computer. Only UI language preferences remain in browser storage.</li>
+      <li data-i18n="privacyItem2">Local storage: Your current draft and UI preferences stay in your browser so you can pick up where you left off. Exported filters download directly to your computer as .nolook files; nothing is sent to any server of ours.</li>
       <li data-i18n="privacyItem3">Free API limits: Public APIs enforce rate limits. Results are cached in memory during your session to keep requests fast and respectful.</li>
     </ul>
     <div class="actions" style="justify-content: flex-end;">
@@ -1026,7 +1038,7 @@
       en: {
         name: "English",
         onlineStatus: "Online · Live databases ready",
-        offlineStatus: "Offline · Saved library & editor active (live search unavailable)",
+        offlineStatus: "Offline · Editor available, search unavailable",
         privacyApis: "Privacy & APIs",
         interfaceLanguage: "Interface language",
         eyebrow: "SPOILER-FREE, BY SANDWICH",
@@ -1060,8 +1072,8 @@
         colour: "Block colour",
         teal: "Teal",
         green: "Green",
-        purple: "Purple",
-        orange: "Orange",
+        purple: "Violet",
+        orange: "Peach",
         red: "Red",
         blue: "Blue",
         generate: "Rebuild filter from metadata",
@@ -1107,18 +1119,11 @@
         copyJson: "Copy JSON",
         import: "Import .nolook",
         previewJson: "Preview & validate exported .nolook JSON",
-        libraryStep: "04 · LOCAL FILTER LIBRARY (OFFLINE READY)",
-        savedFiltersTitle: "Saved filters on this device",
-        savedFiltersCount: "{count} saved filters",
-        savedFilterSingle: "1 saved filter",
-        noSavedFilters: "No saved filters yet. Generate or import a filter to manage it here for offline editing.",
-        loadAndEdit: "Load & Edit",
-        delete: "Delete",
         howItWorks: "How NoLook Filter Studio works",
         howText: "Keywords blur matching posts immediately. Spoiler words only trigger when a topic word appears nearby, catching vague plot reveals without hiding everyday unrelated posts.",
         noteArch: "Free Metadata Architecture (€0/month): Queries public CORS-enabled endpoints directly from your browser with local response caching and graceful fallback across Wikidata, TVmaze (TV series & cast), AniList (anime & manga), Open Library (books), MusicBrainz (albums & artists), and Wikipedia.",
         noteScript: "Translation & Script Integrity: Preserves original Unicode scripts (Latin, Japanese, Korean, Chinese, Cyrillic, Arabic) without destructive ASCII stripping. Distinguishes official/metadata titles from contextual language packs.",
-        noteOffline: "Offline Support: The editor remains usable offline via Service Worker caching, and filters are downloaded directly to your computer as .nolook files. Live database searches require an active internet connection.",
+        noteOffline: "Offline: the downloaded file builds and exports filters without a connection. Search needs internet, and the online page is not available offline.",
         createdBy: "NoLook was created by",
         disclaimer: "This is an unofficial community tool and is not affiliated with NoLook.",
         allLanguages: "All included languages (Global)",
@@ -1126,7 +1131,7 @@
         privacyModalTitle: "Privacy, Data Sources & Free-Tier Limits",
         privacyModalIntro: "NoLook Filter Studio runs 100% locally in your browser with zero tracking, no accounts, and a €0/month operating budget.",
         privacyItem1: "External requests: Only the title you search is sent directly to public metadata APIs (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
-        privacyItem2: "Local storage: Filters are downloaded directly to your computer as .nolook files rather than stored in a browser library; only UI preferences remain in browser storage.",
+        privacyItem2: "Local storage: Your current draft and UI preferences stay in your browser so you can pick up where you left off. Exported filters download directly to your computer as .nolook files; nothing is sent to any server of ours.",
         privacyItem3: "Rate limits & caching: Free public APIs enforce rate limits; session responses are cached in memory to reduce repeated requests.",
         close: "Close",
         countsTemplate: "{k} keywords · {s} spoiler words · {t} topic words",
@@ -1134,21 +1139,18 @@
         statusUpdated: "Filter updated from categorised metadata.",
         statusFresh: "Started a fresh filter with a new unique identifier.",
         statusSearching: "Searching public metadata databases…",
-        statusMinChars: "Enter at least 2 characters to search public databases.",
+        statusMinChars: "Enter at least 2 characters to search.",
         statusNoMatch: "No exact database match found — generated deterministic title variants. Add characters manually if desired.",
         statusAmbiguous: "Found {count} plausible matches — please confirm the exact entry below.",
         statusRetrieving: "Retrieving full metadata for \"{title}\" via {provider}…",
         statusMatched: "✓ Matched: {title} via {provider}",
         statusExported: "✓ Exported {file} — ready to import into NoLook.",
-        statusCopied: "✓ Valid .nolook JSON copied to clipboard.",
-        statusSaved: "✓ Saved \"{name}\" to your offline browser library.",
-        statusLoaded: "✓ Loaded \"{name}\" from local library.",
-        statusDeleted: "Removed filter from browser library."
+        statusCopied: "✓ Valid .nolook JSON copied to clipboard."
       },
       it: {
         name: "Italiano",
         onlineStatus: "Online · Database live pronti",
-        offlineStatus: "Offline · Libreria salvata ed editor attivi (ricerca live non disponibile)",
+        offlineStatus: "Offline · Editor disponibile, ricerca non disponibile",
         privacyApis: "Privacy e API",
         interfaceLanguage: "Lingua interfaccia",
         eyebrow: "SPOILER-FREE, BY SANDWICH",
@@ -1225,22 +1227,14 @@
         addTopicPlaceholder: "Aggiungi argomento di contesto…",
         add: "Aggiungi",
         download: "Scarica .nolook",
-        saveLocal: "Salva nella libreria browser",
         copyJson: "Copia JSON",
         import: "Importa .nolook",
         previewJson: "Anteprima e convalida JSON .nolook",
-        libraryStep: "04 · LIBRERIA LOCALE FILTRI (PRONTA OFFLINE)",
-        savedFiltersTitle: "Filtri salvati su questo dispositivo",
-        savedFiltersCount: "{count} filtri salvati",
-        savedFilterSingle: "1 filtro salvato",
-        noSavedFilters: "Nessun filtro salvato. Genera o importa un filtro per gestirlo qui anche offline.",
-        loadAndEdit: "Carica e modifica",
-        delete: "Elimina",
         howItWorks: "Come funziona NoLook Filter Studio",
         howText: "Le parole chiave sfocano subito i post corrispondenti. Le parole spoiler si attivano solo vicino a una parola argomento, intercettando gli spoiler vaghi senza nascondere post non correlati.",
         noteArch: "Architettura Metadati Gratuita (0 €/mese): Interroga endpoint pubblici CORS direttamente dal browser con cache locale su Wikidata, TVmaze (serie TV e cast), AniList (anime e manga), Open Library (libri), MusicBrainz (album e artisti) e Wikipedia.",
         noteScript: "Integrità Traduzioni e Scritture: Mantiene gli alfabeti Unicode originali (latino, giapponese, coreano, cinese, cirillico, arabo) senza rimuovere caratteri non ASCII.",
-        noteOffline: "Supporto Offline: L'editor resta utilizzabile offline tramite cache del Service Worker e i filtri vengono scaricati direttamente sul computer come file .nolook. Le ricerche online richiedono connessione internet.",
+        noteOffline: "Offline: il file scaricato crea ed esporta filtri senza connessione. La ricerca richiede internet e la pagina online non è disponibile offline.",
         createdBy: "NoLook è stato creato da",
         disclaimer: "Questo è uno strumento community non ufficiale e non è affiliato a NoLook.",
         allLanguages: "Tutte le lingue incluse (Globale)",
@@ -1248,7 +1242,7 @@
         privacyModalTitle: "Privacy, Fonti Dati e Limiti Gratuiti",
         privacyModalIntro: "NoLook Filter Studio gira al 100% in locale nel tuo browser: nessun tracciamento, nessun account e budget di 0 €/mese.",
         privacyItem1: "Richieste esterne: Solo il titolo cercato viene inviato direttamente alle API pubbliche (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
-        privacyItem2: "Archiviazione locale: I filtri non restano in una libreria del browser ma vengono scaricati direttamente sul computer come file .nolook; solo le preferenze d'interfaccia restano in locale.",
+        privacyItem2: "Archiviazione locale: La bozza corrente e le preferenze d'interfaccia restano nel tuo browser, così puoi riprendere da dove avevi lasciato. I filtri esportati vengono scaricati direttamente sul computer come file .nolook; nulla viene inviato a server nostri.",
         privacyItem3: "Limiti e cache: Le API gratuite applicano rate limit; le risposte di sessione sono messe in cache in memoria per ridurre le chiamate.",
         close: "Chiudi",
         countsTemplate: "{k} parole chiave · {s} parole spoiler · {t} parole argomento",
@@ -1262,15 +1256,12 @@
         statusRetrieving: "Recupero metadati completi per \"{title}\" tramite {provider}…",
         statusMatched: "✓ Riconosciuto: {title} tramite {provider}",
         statusExported: "✓ Esportato {file} — pronto da importare in NoLook.",
-        statusCopied: "✓ JSON .nolook valido copiato negli appunti.",
-        statusSaved: "✓ Salvato \"{name}\" nella libreria locale del browser.",
-        statusLoaded: "✓ Caricato \"{name}\" dalla libreria locale.",
-        statusDeleted: "Filtro rimosso dalla libreria del browser."
+        statusCopied: "✓ JSON .nolook valido copiato negli appunti."
       },
       es: {
         name: "Español",
         onlineStatus: "En línea · Bases de datos listas",
-        offlineStatus: "Sin conexión · Biblioteca y editor activos",
+        offlineStatus: "Sin conexión · Editor disponible, búsqueda no disponible",
         privacyApis: "Privacidad y API",
         interfaceLanguage: "Idioma de interfaz",
         eyebrow: "SIN SPOILERS, BY SANDWICH",
@@ -1340,22 +1331,14 @@
         addTopicPlaceholder: "Añadir contexto de tema…",
         add: "Añadir",
         download: "Descargar .nolook",
-        saveLocal: "Guardar en biblioteca",
         copyJson: "Copiar JSON",
         import: "Importar .nolook",
         previewJson: "Vista previa y validación JSON",
-        libraryStep: "04 · BIBLIOTECA LOCAL (DISPONIBLE SIN CONEXIÓN)",
-        savedFiltersTitle: "Filtros guardados en este dispositivo",
-        savedFiltersCount: "{count} filtros guardados",
-        savedFilterSingle: "1 filtro guardado",
-        noSavedFilters: "Aún no hay filtros guardados. Genera o importa uno y pulsa \"Guardar en biblioteca\".",
-        loadAndEdit: "Cargar y editar",
-        delete: "Eliminar",
         howItWorks: "Cómo funciona NoLook Filter Studio",
         howText: "Las palabras clave ocultan al instante publicaciones coincidentes. Las palabras de spoiler solo actúan cerca de una palabra de tema.",
         noteArch: "Arquitectura Gratuita (0 €/mes): Consulta APIs públicas directamente desde tu navegador con caché local en Wikidata, TVmaze, AniList, Open Library, MusicBrainz y Wikipedia.",
         noteScript: "Integridade Multilingüe: Conserva escrituras Unicode originales sin eliminar caracteres no latinos.",
-        noteOffline: "Soporte Sin Conexión: El editor sigue disponible sin conexión mediante caché y los filtros se descargan directamente en tu ordenador como archivos .nolook.",
+        noteOffline: "Sin conexión: el archivo descargado crea y exporta filtros. La búsqueda necesita internet y la página en línea no funciona sin conexión.",
         createdBy: "NoLook fue creado por",
         disclaimer: "Herramienta comunitaria no oficial, no afiliada a NoLook.",
         allLanguages: "Todos los idiomas incluidos",
@@ -1363,7 +1346,7 @@
         privacyModalTitle: "Privacidad, Fuentes y Límites Gratuitos",
         privacyModalIntro: "NoLook Filter Studio funciona 100% en tu navegador sin rastreo ni cuentas.",
         privacyItem1: "Datos externos: Solo tu búsqueda se envía a las APIs públicas de metadatos.",
-        privacyItem2: "Almacenamiento local: Los filtros se descargan directamente en tu ordenador como archivos .nolook; solo las preferencias de interfaz quedan en el navegador.",
+        privacyItem2: "Almacenamiento local: Tu borrador actual y las preferencias de interfaz quedan en tu navegador para que puedas continuar donde lo dejaste. Los filtros exportados se descargan directamente en tu ordenador como archivos .nolook; nada se envía a servidores nuestros.",
         privacyItem3: "Límites gratuitos: Las respuestas se almacenan en caché durante la sesión.",
         close: "Cerrar",
         countsTemplate: "{k} palabras clave · {s} palabras spoiler · {t} palabras tema",
@@ -1377,15 +1360,12 @@
         statusRetrieving: "Obteniendo metadatos de \"{title}\" vía {provider}…",
         statusMatched: "✓ Coincidencia: {title} vía {provider}",
         statusExported: "✓ Exportado {file} — listo para importar en NoLook.",
-        statusCopied: "✓ JSON .nolook copiado al portapapeles.",
-        statusSaved: "✓ Guardado \"{name}\" en la biblioteca local.",
-        statusLoaded: "✓ Cargado \"{name}\" desde la biblioteca.",
-        statusDeleted: "Filtro eliminado de la biblioteca."
+        statusCopied: "✓ JSON .nolook copiado al portapapeles."
       },
       fr: {
         name: "Français",
         onlineStatus: "En ligne · Bases de données prêtes",
-        offlineStatus: "Hors ligne · Bibliothèque et éditeur actifs",
+        offlineStatus: "Hors ligne · Éditeur disponible, recherche indisponible",
         privacyApis: "Confidentialité & API",
         interfaceLanguage: "Langue de l'interface",
         eyebrow: "SANS SPOILER, BY SANDWICH",
@@ -1455,22 +1435,14 @@
         addTopicPlaceholder: "Ajouter un contexte…",
         add: "Ajouter",
         download: "Télécharger .nolook",
-        saveLocal: "Enregistrer dans la bibliothèque",
         copyJson: "Copier JSON",
         import: "Importer .nolook",
         previewJson: "Aperçu et validation JSON",
-        libraryStep: "04 · BIBLIOTHÈQUE LOCALE (HORS LIGNE)",
-        savedFiltersTitle: "Filtres enregistrés sur cet appareil",
-        savedFiltersCount: "{count} filtres enregistrés",
-        savedFilterSingle: "1 filtre enregistré",
-        noSavedFilters: "Aucun filtre enregistré. Générez ou importez un filtre et cliquez sur « Enregistrer dans la bibliothèque ».",
-        loadAndEdit: "Charger et modifier",
-        delete: "Supprimer",
         howItWorks: "Comment fonctionne NoLook Filter Studio",
         howText: "Les mots-clés masquent immédiatement les publications correspondantes. Les mots spoiler ne s'activent qu'à proximité d'un mot de sujet.",
         noteArch: "Architecture Gratuite (0 €/mois) : Interroge directement les API publiques depuis votre navigateur (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Intégrité Multilingue : Préserve les écritures Unicode originales sans supprimer les caractères non latins.",
-        noteOffline: "Mode Hors Ligne : L'éditeur reste utilisable hors ligne et les filtres sont téléchargés directement sur votre ordinateur au format .nolook.",
+        noteOffline: "Hors ligne : le fichier téléchargé crée et exporte des filtres. La recherche nécessite internet et la page en ligne ne fonctionne pas hors ligne.",
         createdBy: "NoLook a été créé par",
         disclaimer: "Outil communautaire non officiel, non affilié à NoLook.",
         allLanguages: "Toutes les langues incluses",
@@ -1478,7 +1450,7 @@
         privacyModalTitle: "Confidentialité, Sources et Limites Gratuites",
         privacyModalIntro: "NoLook Filter Studio fonctionne 100 % localement sans suivi ni compte.",
         privacyItem1: "Données externes : Seule votre recherche est envoyée aux API publiques.",
-        privacyItem2: "Stockage local : Les filtres sont téléchargés directement sur votre ordinateur au format .nolook ; seules les préférences d'interface restent dans le navigateur.",
+        privacyItem2: "Stockage local : Votre brouillon actuel et vos préférences d'interface restent dans votre navigateur pour reprendre où vous vous étiez arrêté. Les filtres exportés sont téléchargés directement sur votre ordinateur au format .nolook ; rien n'est envoyé à nos serveurs.",
         privacyItem3: "Limites gratuites : Les réponses sont mises en cache pendant la session.",
         close: "Fermer",
         countsTemplate: "{k} mots-clés · {s} mots spoiler · {t} mots de sujet",
@@ -1492,15 +1464,12 @@
         statusRetrieving: "Récupération des métadonnées pour « {title} » via {provider}…",
         statusMatched: "✓ Reconnu : {title} via {provider}",
         statusExported: "✓ Exporté {file} — prêt à importer dans NoLook.",
-        statusCopied: "✓ JSON .nolook copié dans le presse-papiers.",
-        statusSaved: "✓ « {name} » enregistré dans la bibliothèque locale.",
-        statusLoaded: "✓ « {name} » chargé depuis la bibliothèque.",
-        statusDeleted: "Filtre supprimé de la bibliothèque."
+        statusCopied: "✓ JSON .nolook copié dans le presse-papiers."
       },
       de: {
         name: "Deutsch",
         onlineStatus: "Online · Live-Datenbanken bereit",
-        offlineStatus: "Offline · Bibliothek & Editor aktiv",
+        offlineStatus: "Offline · Editor verfügbar, Suche nicht verfügbar",
         privacyApis: "Datenschutz & APIs",
         interfaceLanguage: "Sprache",
         eyebrow: "SPOILERFREI, BY SANDWICH",
@@ -1570,22 +1539,14 @@
         addTopicPlaceholder: "Themenkontext hinzufügen…",
         add: "Hinzufügen",
         download: ".nolook herunterladen",
-        saveLocal: "In Bibliothek speichern",
         copyJson: "JSON kopieren",
         import: ".nolook importieren",
         previewJson: "JSON-Vorschau & Validierung",
-        libraryStep: "04 · LOKALE FILTERBIBLIOTHEK (OFFLINE BEREIT)",
-        savedFiltersTitle: "Gespeicherte Filter auf diesem Gerät",
-        savedFiltersCount: "{count} gespeicherte Filter",
-        savedFilterSingle: "1 gespeicherter Filter",
-        noSavedFilters: "Noch keine gespeicherten Filter. Erstelle oder importiere einen Filter und klicke auf „In Bibliothek speichern“.",
-        loadAndEdit: "Laden & Bearbeiten",
-        delete: "Löschen",
         howItWorks: "So funktioniert NoLook Filter Studio",
         howText: "Schlüsselwörter verwischen passende Beiträge sofort. Spoilerwörter greifen nur in der Nähe eines Themenworts.",
         noteArch: "Kostenlose Architektur (0 €/Monat): Fragt öffentliche APIs direkt im Browser ab (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Schrift-Integrität: Bewahrt originale Unicode-Schriften ohne nicht-lateinische Zeichen zu entfernen.",
-        noteOffline: "Offline-Unterstützung: Der Editor bleibt offline nutzbar; Filter werden direkt als .nolook-Datei auf deinen Computer heruntergeladen.",
+        noteOffline: "Offline: Die heruntergeladene Datei erstellt und exportiert Filter ohne Verbindung. Die Suche braucht Internet, und die Online-Seite ist offline nicht verfügbar.",
         createdBy: "NoLook wurde erstellt von",
         disclaimer: "Inoffizielles Community-Tool, nicht mit NoLook verbunden.",
         allLanguages: "Alle enthaltenen Sprachen",
@@ -1593,7 +1554,7 @@
         privacyModalTitle: "Datenschutz, Quellen & Kostenlose Limits",
         privacyModalIntro: "NoLook Filter Studio läuft 100 % lokal ohne Tracking oder Konto.",
         privacyItem1: "Externe Daten: Nur deine Suchanfrage wird an öffentliche APIs gesendet.",
-        privacyItem2: "Lokaler Speicher: Filter werden direkt als .nolook-Datei auf deinen Computer heruntergeladen; nur Spracheinstellungen bleiben im Browser.",
+        privacyItem2: "Lokaler Speicher: Dein aktueller Entwurf und deine Oberflächeneinstellungen bleiben in deinem Browser, damit du dort weitermachen kannst, wo du aufgehört hast. Exportierte Filter werden direkt als .nolook-Datei auf deinen Computer heruntergeladen; nichts wird an unsere Server gesendet.",
         privacyItem3: "Kostenlose Limits: Antworten werden während der Sitzung zwischengespeichert.",
         close: "Schließen",
         countsTemplate: "{k} Schlüsselwörter · {s} Spoilerwörter · {t} Themenwörter",
@@ -1607,15 +1568,12 @@
         statusRetrieving: "Lade Metadaten für „{title}“ über {provider}…",
         statusMatched: "✓ Gefunden: {title} über {provider}",
         statusExported: "✓ {file} exportiert — bereit für NoLook.",
-        statusCopied: "✓ Gültiges .nolook-JSON kopiert.",
-        statusSaved: "✓ „{name}“ in lokaler Bibliothek gespeichert.",
-        statusLoaded: "✓ „{name}“ aus Bibliothek geladen.",
-        statusDeleted: "Filter aus Bibliothek entfernt."
+        statusCopied: "✓ Gültiges .nolook-JSON kopiert."
       },
       pt: {
         name: "Português",
         onlineStatus: "Online · Bases de dados prontas",
-        offlineStatus: "Offline · Biblioteca e editor ativos",
+        offlineStatus: "Offline · Editor disponível, busca indisponível",
         privacyApis: "Privacidade e APIs",
         interfaceLanguage: "Idioma da interface",
         eyebrow: "SEM SPOILERS, BY SANDWICH",
@@ -1685,22 +1643,14 @@
         addTopicPlaceholder: "Adicionar contexto de tópico…",
         add: "Adicionar",
         download: "Baixar .nolook",
-        saveLocal: "Salvar na biblioteca do navegador",
         copyJson: "Copiar JSON",
         import: "Importar .nolook",
         previewJson: "Pré-visualizar e validar JSON .nolook",
-        libraryStep: "04 · BIBLIOTECA LOCAL (PRONTA OFFLINE)",
-        savedFiltersTitle: "Filtros salvos neste dispositivo",
-        savedFiltersCount: "{count} filtros salvos",
-        savedFilterSingle: "1 filtro salvo",
-        noSavedFilters: "Nenhum filtro salvo ainda. Gere ou importe um filtro e clique em \"Salvar na biblioteca do navegador\".",
-        loadAndEdit: "Carregar e editar",
-        delete: "Excluir",
         howItWorks: "Como funciona o NoLook Filter Studio",
         howText: "Palavras-chave ocultam postagens correspondentes imediatamente. Palavras de spoiler só disparam quando uma palavra de tópico aparece por perto.",
         noteArch: "Arquitetura Gratuita (0 €/mês): Consulta APIs públicas diretamente do navegador com cache local (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Integridade de Escrita: Preserva caracteres Unicode originais sem remover scripts não latinos.",
-        noteOffline: "Suporte Offline: O editor continua utilizável offline e os filtros são baixados diretamente para o computador como arquivos .nolook.",
+        noteOffline: "Offline: o arquivo baixado cria e exporta filtros sem conexão. A busca precisa de internet, e a página online não funciona offline.",
         createdBy: "NoLook foi criado por",
         disclaimer: "Ferramenta comunitária não oficial, não afiliada ao NoLook.",
         allLanguages: "Todos os idiomas incluídos (Global)",
@@ -1708,7 +1658,7 @@
         privacyModalTitle: "Privacidade, Fontes de Dados e Limites Gratuitos",
         privacyModalIntro: "O NoLook Filter Studio roda 100% localmente no navegador, sem rastreamento ou contas.",
         privacyItem1: "Dados enviados externamente: Apenas sua busca é enviada às APIs públicas de metadados.",
-        privacyItem2: "Armazenamento local: Os filtros são baixados diretamente para o computador como arquivos .nolook; apenas as preferências de interface ficam no navegador.",
+        privacyItem2: "Armazenamento local: O seu rascunho atual e as preferências de interface ficam no seu navegador para continuar de onde parou. Os filtros exportados são baixados diretamente para o computador como arquivos .nolook; nada é enviado para os nossos servidores.",
         privacyItem3: "Limites gratuitos: Respostas são armazenadas em cache durante a sessão.",
         close: "Fechar",
         countsTemplate: "{k} palavras-chave · {s} palavras de spoiler · {t} palavras de tópico",
@@ -1722,15 +1672,12 @@
         statusRetrieving: "Obtendo metadados completos de \"{title}\" via {provider}…",
         statusMatched: "✓ Correspondência: {title} via {provider}",
         statusExported: "✓ Exportado {file} — pronto para importar no NoLook.",
-        statusCopied: "✓ JSON .nolook válido copiado para a área de transferência.",
-        statusSaved: "✓ \"{name}\" salvo na biblioteca local do navegador.",
-        statusLoaded: "✓ \"{name}\" carregado da biblioteca local.",
-        statusDeleted: "Filtro removido da biblioteca do navegador."
+        statusCopied: "✓ JSON .nolook válido copiado para a área de transferência."
       },
       ru: {
         name: "Русский",
         onlineStatus: "Онлайн · Базы данных готовы",
-        offlineStatus: "Офлайн · Библиотека и редактор активны",
+        offlineStatus: "Офлайн · Редактор доступен, поиск недоступен",
         privacyApis: "Конфиденциальность и API",
         interfaceLanguage: "Язык интерфейса",
         eyebrow: "БЕЗ СПОЙЛЕРОВ, BY SANDWICH",
@@ -1800,22 +1747,14 @@
         addTopicPlaceholder: "Добавить слово контекста…",
         add: "Добавить",
         download: "Скачать .nolook",
-        saveLocal: "Сохранить в библиотеку",
         copyJson: "Копировать JSON",
         import: "Импортировать .nolook",
         previewJson: "Предпросмотр и проверка JSON .nolook",
-        libraryStep: "04 · ЛОКАЛЬНАЯ БИБЛИОТЕКА (ОФЛАЙН)",
-        savedFiltersTitle: "Сохранённые фильтры на этом устройстве",
-        savedFiltersCount: "Сохранённых фильтров: {count}",
-        savedFilterSingle: "1 сохранённый фильтр",
-        noSavedFilters: "Сохранённых фильтров пока нет. Создайте или импортируйте фильтр и нажмите «Сохранить в библиотеку».",
-        loadAndEdit: "Загрузить и изменить",
-        delete: "Удалить",
         howItWorks: "Как работает NoLook Filter Studio",
         howText: "Ключевые слова скрывают совпадения сразу. Слова-спойлеры срабатывают только рядом с тематическим словом.",
         noteArch: "Бесплатная архитектура (0 €/мес): Прямые запросы к публичным API с кэшированием (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "Целостность письма: Сохраняет исходные символы Unicode без удаления нелатинских алфавитов.",
-        noteOffline: "Работа офлайн: Редактор доступен офлайн, а фильтры скачиваются напрямую на компьютер в виде файлов .nolook.",
+        noteOffline: "Офлайн: скачанный файл создаёт и экспортирует фильтры без подключения. Поиску нужен интернет, а онлайн-страница офлайн не работает.",
         createdBy: "NoLook создан пользователем",
         disclaimer: "Неофициальный инструмент сообщества, не связанный с NoLook.",
         allLanguages: "Все включённые языки (Глобально)",
@@ -1823,7 +1762,7 @@
         privacyModalTitle: "Конфиденциальность, источники и лимиты",
         privacyModalIntro: "NoLook Filter Studio работает на 100% локально без трекинга и аккаунтов.",
         privacyItem1: "Внешние запросы: В публичные API отправляется только ваш поисковый запрос.",
-        privacyItem2: "Локальное хранилище: Фильтры скачиваются напрямую на компьютер как файлы .nolook; в браузере хранятся только настройки интерфейса.",
+        privacyItem2: "Локальное хранилище: Ваш текущий черновик и настройки интерфейса остаются в вашем браузере, чтобы вы могли продолжить с того места, где остановились. Экспортированные фильтры скачиваются напрямую на компьютер как файлы .nolook; ничего не отправляется на наши серверы.",
         privacyItem3: "Лимиты API: Ответы кэшируются в рамках сеанса.",
         close: "Закрыть",
         countsTemplate: "{k} ключей · {s} слов-спойлеров · {t} слов темы",
@@ -1837,15 +1776,12 @@
         statusRetrieving: "Загрузка метаданных для «{title}» через {provider}…",
         statusMatched: "✓ Найдено: {title} через {provider}",
         statusExported: "✓ Экспортирован {file} — готов к импорту в NoLook.",
-        statusCopied: "✓ JSON .nolook скопирован в буфер обмена.",
-        statusSaved: "✓ «{name}» сохранено в локальную библиотеку.",
-        statusLoaded: "✓ «{name}» загружено из локальной библиотеки.",
-        statusDeleted: "Фильтр удалён из библиотеки."
+        statusCopied: "✓ JSON .nolook скопирован в буфер обмена."
       },
       ja: {
         name: "日本語",
         onlineStatus: "オンライン · データベース利用可能",
-        offlineStatus: "オフライン · 保存済みライブラリとエディタが利用可能",
+        offlineStatus: "オフライン · エディタは利用可能、検索は利用不可",
         privacyApis: "プライバシーとAPI",
         interfaceLanguage: "表示言語",
         eyebrow: "ネタバレなし、BY SANDWICH",
@@ -1915,22 +1851,14 @@
         addTopicPlaceholder: "トピック語を追加…",
         add: "追加",
         download: ".nolook をダウンロード",
-        saveLocal: "ブラウザライブラリに保存",
         copyJson: "JSONをコピー",
         import: ".nolook をインポート",
         previewJson: "エクスポート JSON のプレビュー",
-        libraryStep: "04 · ローカルフィルターライブラリ（オフライン対応）",
-        savedFiltersTitle: "この端末に保存されたフィルター",
-        savedFiltersCount: "{count} 件の保存済みフィルター",
-        savedFilterSingle: "1 件の保存済みフィルター",
-        noSavedFilters: "保存されたフィルターはまだありません。「ブラウザライブラリに保存」でオフライン編集用に保存できます。",
-        loadAndEdit: "読み込んで編集",
-        delete: "削除",
         howItWorks: "NoLook Filter Studio の仕組み",
         howText: "キーワードは一致する投稿を即座にぼかします。ネタバレ語はトピック語が近くにある場合のみ反応します。",
         noteArch: "無料メタデータ構成（月額0円）: Wikidata、TVmaze、AniList、Open Library、MusicBrainz、Wikipedia にブラウザから直接アクセスします。",
         noteScript: "多言語文字保持: 日本語・韓国語・中国語・アラビア語・キリル文字などを削除せずそのまま保持します。",
-        noteOffline: "オフライン対応: エディタはオフラインでも使え、フィルターは .nolook ファイルとしてパソコンに直接ダウンロードされます。",
+        noteOffline: "オフライン：ダウンロードしたファイルは接続なしでフィルターを作成・書き出しできます。検索にはインターネットが必要で、オンライン版はオフラインでは使えません。",
         createdBy: "NoLook 作成者:",
         disclaimer: "非公式のコミュニティツールであり、NoLook とは提携していません。",
         allLanguages: "すべての収録言語",
@@ -1938,7 +1866,7 @@
         privacyModalTitle: "プライバシー・データソース・無料枠制限",
         privacyModalIntro: "NoLook Filter Studio はトラッキングやアカウント不要でブラウザ内で完結します。",
         privacyItem1: "外部送信データ: 入力した検索クエリのみが公開メタデータ API に送信されます。",
-        privacyItem2: "ローカル保存: フィルターはブラウザのライブラリではなく .nolook ファイルとしてパソコンに直接ダウンロードされます。ブラウザには表示設定のみ保存されます。",
+        privacyItem2: "ローカル保存: 現在の下書きと表示設定はブラウザに保存され、続きから再開できます。エクスポートしたフィルターは .nolook ファイルとしてパソコンに直接ダウンロードされます。当方のサーバーには何も送信されません。",
         privacyItem3: "無料API制限: セッション中は結果をキャッシュして負荷を抑えます。",
         close: "閉じる",
         countsTemplate: "キーワード {k} 件 · ネタバレ語 {s} 件 · トピック語 {t} 件",
@@ -1952,15 +1880,12 @@
         statusRetrieving: "{provider} から「{title}」の詳細メタデータを取得中…",
         statusMatched: "✓ 一致: {title} ({provider})",
         statusExported: "✓ {file} をエクスポートしました。",
-        statusCopied: "✓ 有効な .nolook JSON をクリップボードにコピーしました。",
-        statusSaved: "✓ 「{name}」をローカルライブラリに保存しました。",
-        statusLoaded: "✓ ローカルライブラリから「{name}」を読み込みました。",
-        statusDeleted: "ブラウザライブラリからフィルターを削除しました。"
+        statusCopied: "✓ 有効な .nolook JSON をクリップボードにコピーしました。"
       },
       ar: {
         name: "العربية",
         onlineStatus: "متصل · قواعد البيانات جاهزة",
-        offlineStatus: "غير متصل · المكتبة المحفوظة والمحرر يعملان",
+        offlineStatus: "غير متصل · المحرر متاح، البحث غير متاح",
         privacyApis: "الخصوصية وواجهات API",
         interfaceLanguage: "لغة الواجهة",
         eyebrow: "بدون حرق، BY SANDWICH",
@@ -2030,22 +1955,14 @@
         addTopicPlaceholder: "أضف موضوع سياق…",
         add: "إضافة",
         download: "تنزيل .nolook",
-        saveLocal: "حفظ في مكتبة المتصفح",
         copyJson: "نسخ JSON",
         import: "استيراد .nolook",
         previewJson: "معاينة JSON المصدر",
-        libraryStep: "04 · مكتبة المرشحات المحلية (تعمل دون اتصال)",
-        savedFiltersTitle: "المرشحات المحفوظة على هذا الجهاز",
-        savedFiltersCount: "{count} مرشحات محفوظة",
-        savedFilterSingle: "مرشح واحد محفوظ",
-        noSavedFilters: "لا توجد مرشحات محفوظة بعد. أنشئ مرشحًا أو استورده واضغط على «حفظ في مكتبة المتصفح».",
-        loadAndEdit: "تحميل وتعديل",
-        delete: "حذف",
         howItWorks: "كيف يعمل NoLook Filter Studio",
         howText: "الكلمات المفتاحية تخفي المنشورات المطابقة فورًا. كلمات الحرق تعمل فقط عند وجود كلمة موضوع قريبة.",
         noteArch: "بنية مجانية (0 €/شهريًا): تستعلم من قواعد البيانات العامة مباشرة من متصفحك (Wikidata, TVmaze, AniList, Open Library, MusicBrainz, Wikipedia).",
         noteScript: "سلامة النصوص واللغات: تحافظ على الأحرف الأصلية لجميع اللغات دون حذف النصوص غير اللاتينية.",
-        noteOffline: "العمل دون اتصال: يبقى المحرر متاحًا دون اتصال، ويتم تنزيل المرشحات مباشرة إلى جهاز الكمبيوتر كملفات .nolook.",
+        noteOffline: "دون اتصال: ينشئ الملف المنزَّل المرشحات ويصدّرها. البحث يحتاج إلى الإنترنت، ولا تعمل الصفحة عبر الإنترنت دون اتصال.",
         createdBy: "أنشأ NoLook بواسطة",
         disclaimer: "أداة مجتمعية غير رسمية وليست تابعة لـ NoLook.",
         allLanguages: "جميع اللغات المضمنة",
@@ -2053,7 +1970,7 @@
         privacyModalTitle: "الخصوصية ومصادر البيانات",
         privacyModalIntro: "يعمل NoLook Filter Studio محليًا بنسبة 100% في متصفحك دون تتبع أو حسابات.",
         privacyItem1: "ما يُرسل خارجيًا: يتم إرسال نص البحث فقط إلى واجهات البيانات العامة.",
-        privacyItem2: "التخزين المحلي: تُنزَّل المرشحات مباشرة إلى جهاز الكمبيوتر كملفات .nolook ولا تُحفظ في مكتبة المتصفح؛ وتبقى تفضيلات الواجهة فقط محليًا.",
+        privacyItem2: "التخزين المحلي: تبقى مسودتك الحالية وتفضيلات الواجهة في متصفحك لتتابع من حيث توقفت. تُنزَّل المرشحات المُصدَّرة مباشرة إلى جهاز الكمبيوتر كملفات .nolook؛ ولا يُرسَل أي شيء إلى خوادمنا.",
         privacyItem3: "حدود الاستخدام المجاني: يتم تخزين النتائج مؤقتًا لتسريع الاستجابة.",
         close: "إغلاق",
         countsTemplate: "{k} كلمات مفتاحية · {s} كلمات حرق · {t} كلمات موضوع",
@@ -2067,10 +1984,7 @@
         statusRetrieving: "جارٍ جلب البيانات الكاملة لـ «{title}» عبر {provider}…",
         statusMatched: "✓ تم التعرف: {title} عبر {provider}",
         statusExported: "✓ تم تصدير {file} — جاهز للاستيراد في NoLook.",
-        statusCopied: "✓ تم نسخ JSON .nolook الصالح إلى الحافظة.",
-        statusSaved: "✓ تم حفظ «{name}» في مكتبة المتصفح.",
-        statusLoaded: "✓ تم تحميل «{name}» من المكتبة المحلية.",
-        statusDeleted: "تم حذف المرشح من مكتبة المتصفح."
+        statusCopied: "✓ تم نسخ JSON .nolook الصالح إلى الحافظة."
       }
     };
 
@@ -2231,52 +2145,32 @@
 
     function generateTitleVariants(title) {
       const clean = title.replace(/[:\-–—]/g, " ").replace(/\s+/g, " ").trim();
-      const parts = clean.split(" ").filter((w) => w.length > 2);
-      const genericStopwords = new Set([
-        "the", "and", "for", "with", "from", "into", "dead", "wars", "war", "game", "games",
-        "film", "movie", "series", "season", "part", "chapter", "returns", "return", "origins",
-        "legacy", "final", "last", "new", "story", "chronicles", "saga", "del", "della", "dei"
-      ]);
+      const words = clean.split(" ");
       const variants = [title.trim(), clean];
-
-      if (parts.length > 1) {
-        const lastWord = parts[parts.length - 1];
-        if (lastWord.length >= 5 && !genericStopwords.has(lastWord.toLocaleLowerCase())) {
-          variants.push(lastWord + "*");
-        }
-        variants.push(parts.slice(-2).join(" "));
-        const acronym = parts.map((w) => w[0]).join("").toUpperCase();
-        if (acronym.length >= 3 && acronym.length <= 6 && /^[A-Z]+$/.test(acronym)) {
-          variants.push(acronym);
-        }
-        const hashtag = "#" + parts.join("");
-        if (hashtag.length >= 4 && hashtag.length <= 28) {
-          variants.push(hashtag);
-        }
+      if (words.length > 2 && /^(the|il|la|le|el|der|die|das)$/i.test(words[0])) {
+        variants.push(words.slice(1).join(" "));
       }
+      const hashtag = "#" + words.join("");
+      if (words.length > 1 && hashtag.length <= 28) variants.push(hashtag);
       return uniqueTerms(variants);
     }
 
-    function extractCharacterVariants(fullName, strongMode) {
+    const ROLE_WORDS = new Set("the king queen lord lady doctor captain professor father mother brother sister uncle aunt mister miss young little woman".split(" "));
+    const COMMON_NAMES = new Set("john james mary david michael sarah mark paul anna alex chris jack ford morgan jones angel smith brown white black green grey wood stone hall hunter mason carter cooper walker parker price rose grace hope faith will bill frank grant chase bell june west ross gordon martin thomas taylor wilson miller davis johnson williams robert peter george henry charles joseph daniel matthew andrew lucas emma laura julia marco luca".split(" "));
+
+    function extractCharacterVariants(fullName, strongMode, ambiguous = []) {
       const clean = fullName.replace(/\([^)]*\)/g, "").trim();
       if (!clean) return [];
-      const results = [clean];
       const parts = clean.split(/\s+/);
-      const commonNames = new Set([
-        "john", "james", "mary", "david", "michael", "sarah", "mark", "paul", "anna", "alex",
-        "chris", "jack", "king", "lord", "lady", "doctor", "captain", "professor"
-      ]);
-      if (parts.length >= 2) {
-        const surname = parts[parts.length - 1];
-        if (surname.length >= 4 && !commonNames.has(surname.toLocaleLowerCase())) {
-          results.push(surname);
-        }
-        if (strongMode) {
-          const given = parts[0];
-          if (given.length >= 5 && !commonNames.has(given.toLocaleLowerCase())) {
-            results.push(given);
-          }
-        }
+      const singles = parts.length === 1 ? [clean] : [
+        parts[parts.length - 1].length >= 4 && parts[parts.length - 1],
+        strongMode && parts[0].length >= 5 && parts[0]
+      ].filter(Boolean);
+      const results = parts.length > 1 ? [clean] : [];
+      for (const word of singles) {
+        const low = word.toLowerCase();
+        if (COMMON_NAMES.has(low)) ambiguous.push(word);
+        else if (!ROLE_WORDS.has(low)) results.push(word);
       }
       return uniqueTerms(results);
     }
@@ -2285,21 +2179,69 @@
        4. MULTI-PROVIDER METADATA ADAPTERS WITH CACHING & RATE-LIMIT PROTECTION
        ========================================================================= */
     const apiCache = new Map();
+    const nextSlot = {};
+    const providerIssues = new Map();
+    const HOSTS = {
+      "api.tvmaze.com": "TVmaze",
+      "graphql.anilist.co": "AniList",
+      "openlibrary.org": "Open Library",
+      "musicbrainz.org": "MusicBrainz",
+      "www.wikidata.org": "Wikidata"
+    };
+    const GAPS = { "graphql.anilist.co": 2100, "musicbrainz.org": 1100, "openlibrary.org": 1000 };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function renderIssues() {
+      const el = $("providerStatus");
+      const list = Array.from(providerIssues, ([name, why]) => `${name}: ${why}`).join("; ");
+      el.textContent = list ? `Some sources failed (${list}). Results may be incomplete.` : "";
+      el.className = list ? "recognition warning" : "";
+    }
 
     async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
       const cacheKey = `${options.method || "GET"}:${url}:${options.body || ""}`;
-      if (apiCache.has(cacheKey)) return apiCache.get(cacheKey);
+      const hit = apiCache.get(cacheKey);
+      if (hit && Date.now() - hit.at < 600000) return hit.data;
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const response = await fetch(url, { ...options, signal: controller.signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        apiCache.set(cacheKey, data);
-        return data;
-      } finally {
-        clearTimeout(timer);
+      const host = new URL(url).hostname;
+      const name = HOSTS[host] || (host.endsWith("wikipedia.org") ? "Wikipedia" : host);
+
+      for (let attempt = 0; ; attempt++) {
+        const slot = Math.max(Date.now(), nextSlot[host] || 0);
+        nextSlot[host] = slot + (GAPS[host] || 0);
+        await wait(slot - Date.now());
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        let response, reason, after = 0;
+        try {
+          response = await fetch(url, { ...options, signal: controller.signal });
+          if (response.ok) {
+            const data = await response.json();
+            if (!data?.errors?.length && !data?.error) {
+              if (apiCache.size >= 100) apiCache.delete(apiCache.keys().next().value);
+              apiCache.set(cacheKey, { at: Date.now(), data });
+              return data;
+            }
+            reason = "returned an error";
+          } else {
+            reason = response.status === 429 ? "rate limited" : `error ${response.status}`;
+            after = Number(response.headers.get("Retry-After")) || 0;
+          }
+        } catch {
+          reason = response ? "invalid response" : "unreachable or timed out";
+        } finally {
+          clearTimeout(timer);
+        }
+
+        const retry = !response || response.status === 429 || response.status >= 500;
+        if (attempt === 0 && retry && after <= 5) {
+          await wait(after * 1000 || 800);
+          continue;
+        }
+        providerIssues.set(name, reason);
+        renderIssues();
+        throw new Error(`${name}: ${reason}`);
       }
     }
 
@@ -2338,7 +2280,7 @@
         ...candidate,
         identification: uniqueTerms(identification),
         characters: uniqueTerms(characters),
-        terminology: uniqueTerms([data.network?.name, data.webChannel?.name, ...(data.genres || [])].filter(Boolean))
+        terminology: []
       };
     }
 
@@ -2438,15 +2380,11 @@
         });
       });
 
-      const terminology = (media.tags || [])
-        .filter((tag) => tag.isMediaSpoiler)
-        .map((tag) => tag.name);
-
       return {
         ...candidate,
         identification: uniqueTerms(identification),
         characters: uniqueTerms(characters),
-        terminology: uniqueTerms(terminology)
+        terminology: []
       };
     }
 
@@ -2474,8 +2412,7 @@
         ...(doc.author_name || []).slice(0, 5)
       ];
       const terminology = [
-        ...(doc.place || []).slice(0, 15),
-        ...(doc.subject || []).slice(0, 10)
+        ...(doc.place || []).slice(0, 15)
       ];
       return {
         ...candidate,
@@ -2512,7 +2449,7 @@
         ...candidate,
         identification: uniqueTerms([rg.title]),
         characters: uniqueTerms(artists),
-        terminology: uniqueTerms((rg.tags || []).map((t) => t.name))
+        terminology: []
       };
     }
 
@@ -2778,6 +2715,9 @@
         return;
       }
 
+      const seq = ++searchSeq;
+      providerIssues.clear();
+      renderIssues();
       setRecognition(t("statusSearching"), "searching");
       $("candidatesBox").hidden = true;
       $("sourceLinks").replaceChildren();
@@ -2811,10 +2751,12 @@
       }
 
       const providerGroups = await Promise.all(tasks);
+      if (seq !== searchSeq) return;
       let combined = [...localMatches, ...providerGroups.flat()];
 
       if (!combined.length) {
         const wiki = await searchWikipedia(query, mediaType).catch(() => []);
+        if (seq !== searchSeq) return;
         combined = wiki;
       }
 
@@ -2831,6 +2773,9 @@
         });
 
       handleSearchResults(deduped.slice(0, 8), query);
+      if (!deduped.length && providerIssues.size) {
+        setRecognition("Not a confirmed “no match”: some sources did not answer. Using your title only.", "warning");
+      }
     }
 
     function handleSearchResults(candidates, query) {
@@ -2842,7 +2787,7 @@
       activeCandidates = candidates;
 
       if (candidates.length === 1) {
-        selectAndHydrateCandidate(candidates[0]);
+        handleCandidateSelection(candidates[0]);
         return;
       }
 
@@ -2854,7 +2799,7 @@
       renderCandidatesGrid(candidates);
 
       if (exactTop && !exactSecond && (top.score - second.score >= 25)) {
-        selectAndHydrateCandidate(top);
+        handleCandidateSelection(top);
       } else {
         setRecognition(t("statusAmbiguous", { count: candidates.length }), "warning");
       }
@@ -2882,14 +2827,61 @@
         descEl.textContent = cand.description || cand.originalTitle || "";
 
         btn.append(titleEl, metaEl, descEl);
-        btn.addEventListener("click", () => selectAndHydrateCandidate(cand));
+        btn.addEventListener("click", () => handleCandidateSelection(cand));
         grid.appendChild(btn);
       });
 
       $("candidatesBox").hidden = false;
     }
 
+    function hasManualOrCustomTerms() {
+      const customLines = parseLines($("catCustom").value);
+      if (customLines.length) return true;
+      const manual = currentFilterState.manual || {};
+      if (["keywords", "spoilerWords", "topicWords"].some((k) => Array.isArray(manual[k]) && manual[k].length > 0)) {
+        return true;
+      }
+      const gen = currentFilterState.gen || {};
+      return ["keywords", "spoilerWords", "topicWords"].some((k) => {
+        const base = new Set((gen[k] || []).map((x) => x.toLowerCase()));
+        return (currentFilterState[k] || []).some((x) => !base.has(x.toLowerCase()));
+      });
+    }
+
+    async function handleCandidateSelection(candidate) {
+      const workKey = `${candidate.title}|${candidate.year}`;
+      const isDifferentWork = Boolean(currentFilterState.work && currentFilterState.work !== workKey) ||
+        Boolean(selectedCandidateId && selectedCandidateId !== candidate.providerId);
+
+      if (isDifferentWork && hasManualOrCustomTerms()) {
+        const confirmed = await askClear("Switching to a different match: generated metadata will be replaced; your manual/custom terms will be kept. You can restore with Undo.");
+        if (!confirmed) return;
+      }
+
+      await selectAndHydrateCandidate(candidate);
+    }
+
     async function selectAndHydrateCandidate(candidate) {
+      const workKey = `${candidate.title}|${candidate.year}`;
+      if (currentFilterState.work && currentFilterState.work !== workKey) {
+        saveDraft();
+        const lists = ["keywords", "spoilerWords", "topicWords"];
+        const preservedManual = {};
+        for (const k of lists) {
+          const base = new Set((currentFilterState.gen?.[k] || []).map((x) => x.toLowerCase()));
+          const tracked = new Set((currentFilterState.manual?.[k] || []).map((x) => x.toLowerCase()));
+          const kept = (currentFilterState[k] || []).filter((x) => tracked.has(x.toLowerCase()) || !base.has(x.toLowerCase()));
+          preservedManual[k] = kept.map((x) => x.toLowerCase());
+          currentFilterState[k] = kept;
+        }
+        Object.assign(currentFilterState, {
+          gen: {},
+          manual: preservedManual,
+          removed: {}
+        });
+      }
+      currentFilterState.work = workKey;
+
       selectedCandidateId = candidate.providerId;
       renderCandidatesGrid(activeCandidates);
       setRecognition(t("statusRetrieving", { title: candidate.title, provider: candidate.provider }), "searching");
@@ -2933,6 +2925,7 @@
       const linksEl = $("sourceLinks");
       linksEl.replaceChildren();
       (enriched.links || []).forEach((lnk) => {
+        if (!/^https:\/\//i.test(lnk.url)) return;
         const a = document.createElement("a");
         a.href = lnk.url;
         a.target = "_blank";
@@ -3042,6 +3035,7 @@
     }
 
     function applyFallbackTitleOnly(query) {
+      selectedCandidateId = null;
       $("catIdentification").value = generateTitleVariants(query).join("\n");
       $("catCharacters").value = "";
       $("catTerminology").value = "";
@@ -3095,8 +3089,9 @@
         ...(isBunker ? identTerms.flatMap(generateTitleVariants) : [])
       ]);
 
+      const vague = [];
       const expandedCharacters = uniqueTerms(
-        charTerms.flatMap((name) => extractCharacterVariants(name, isBunker))
+        charTerms.flatMap((name) => extractCharacterVariants(name, isBunker, vague))
       );
 
       const keywords = uniqueTerms([
@@ -3106,22 +3101,39 @@
         ...customTerms
       ]);
 
-      const topicWords = uniqueTerms([
-        ...expandedTitles,
-        ...expandedCharacters,
-        ...loreTerms,
-        ...customTerms
-      ]);
+      const inKeywords = new Set(keywords.map((x) => x.toLowerCase()));
+      const topicWords = uniqueTerms([...vague, ...loreTerms]).filter((x) => !inKeywords.has(x.toLowerCase()));
 
       const spoilerWords = getContextualSpoilerWords();
 
-      setListState("keywords", keywords);
-      setListState("spoilerWords", spoilerWords);
-      setListState("topicWords", topicWords);
+      const next = { keywords, spoilerWords, topicWords };
+      const st = currentFilterState;
+      const low = (x) => x.toLowerCase();
+      const manual = {};
+      const removed = {};
+      let plus = 0;
+      let minus = 0;
 
+      for (const k of Object.keys(next)) {
+        const cur = st[k];
+        const have = new Set(cur.map(low));
+        const base = (st.gen?.[k] || []).map(low);
+        const mine = new Set(st.manual?.[k] || []);
+        removed[k] = [...new Set([...(st.removed?.[k] || []), ...base])].filter((x) => !have.has(x));
+        const kept = cur.filter((x) => mine.has(low(x)) || !base.includes(low(x)));
+        manual[k] = kept.map(low);
+        const no = new Set(removed[k]);
+        const out = uniqueTerms([...next[k].filter((x) => !no.has(low(x))), ...kept]);
+        const after = new Set(out.map(low));
+        plus += [...after].filter((x) => !have.has(x)).length;
+        minus += [...have].filter((x) => !after.has(x)).length;
+        setListState(k, out);
+      }
+
+      Object.assign(st, { gen: next, manual, removed });
       updateCompletenessIndicators();
       updatePreviewAndValidation();
-      setStatus(t("statusUpdated"));
+      setStatus(`Rebuilt: ${plus} added, ${minus} removed. Your manual changes were kept.`);
     }
 
     /* =========================================================================
@@ -3343,6 +3355,7 @@
     }
 
     function updatePreviewAndValidation() {
+      queueMicrotask(saveDraft);
       const payload = buildNoLookPayload();
       const block = payload.blocks[0];
       $("counts").textContent = t("countsTemplate", {
@@ -3363,6 +3376,7 @@
        8. IMPORT, EXPORT & CLIPBOARD HANDLERS
        ========================================================================= */
     function downloadNoLookFile() {
+      currentFilterState.id = generateBlockId();
       const payload = buildNoLookPayload();
       const validation = validateNoLookPayload(payload);
       if (!validation.valid) {
@@ -3405,6 +3419,7 @@
     }
 
     async function copyFilterJson() {
+      currentFilterState.id = generateBlockId();
       const payload = buildNoLookPayload();
       const validation = validateNoLookPayload(payload);
       if (!validation.valid) {
@@ -3442,19 +3457,27 @@
       try {
         const rawText = await file.text();
         const parsed = JSON.parse(rawText);
-        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.blocks) || !parsed.blocks[0]) {
-          throw new Error("Missing blocks array.");
+        if (
+          !parsed || typeof parsed !== "object" || parsed.format !== "nolook" || parsed.version !== 1 ||
+          !Array.isArray(parsed.blocks) || !parsed.blocks[0] ||
+          parsed.blocks.some((x) => !["keywords", "spoilerWords", "topicWords"].every((k) => Array.isArray(x?.[k]) && x[k].every((v) => typeof v === "string")))
+        ) {
+          throw new Error("Missing or invalid blocks array.");
         }
-        const block = parsed.blocks[0];
-        if (!Array.isArray(block.keywords) || !Array.isArray(block.spoilerWords) || !Array.isArray(block.topicWords)) {
-          throw new Error("Block is missing keywords, spoilerWords, or topicWords arrays.");
-        }
+        const all = (k) => parsed.blocks.flatMap((x) => x[k]);
+        const block = {
+          ...parsed.blocks[0],
+          keywords: all("keywords"),
+          spoilerWords: all("spoilerWords"),
+          topicWords: all("topicWords")
+        };
 
         const { format, version, exportedAt, blocks, ...restRoot } = parsed;
         const {
           id, name, color, keywords, spoilerWords, topicWords, createdAt, updatedAt, ...restBlock
         } = block;
 
+        selectedCandidateId = null;
         currentFilterState = {
           id: typeof id === "string" && id.trim() ? id : generateBlockId(),
           createdAt: createdAt || new Date().toISOString(),
@@ -3464,11 +3487,14 @@
           spoilerWords: uniqueTerms(spoilerWords),
           topicWords: uniqueTerms(topicWords)
         };
+        const lists = ["keywords", "spoilerWords", "topicWords"];
+        currentFilterState.gen = Object.fromEntries(lists.map((k) => [k, currentFilterState[k]]));
+        currentFilterState.manual = Object.fromEntries(lists.map((k) => [k, currentFilterState[k].map((x) => x.toLowerCase())]));
 
         $("blockName").value = name || "Imported filter";
         $("blockName").dataset.autoGenerated = "false";
         $("title").value = name || "";
-        $("color").value = color || "teal";
+        $("color").value = ["teal", "violet", "peach", "grey"].includes(color) ? color : "teal";
         $("catIdentification").value = name || "";
         $("catCharacters").value = "";
         $("catTerminology").value = "";
@@ -3479,7 +3505,7 @@
         setListState("topicWords", currentFilterState.topicWords);
 
         updatePreviewAndValidation();
-        setStatus(`✓ Imported "${file.name}" (ID preserved: ${currentFilterState.id}).`);
+        setStatus(`✓ Imported "${file.name}" (${parsed.blocks.length} block(s); settings from the first). Export gets a new ID: import it, then delete the old block in NoLook.`);
       } catch (err) {
         setStatus(`Import error: ${err.message || "Malformed .nolook JSON file."}`, true);
       } finally {
@@ -3493,13 +3519,18 @@
     const STORAGE_KEY_PREFS = "nolook_studio_prefs_v1";
 
     function resetToFreshFilter() {
+      providerIssues.clear();
+      renderIssues();
+      selectedCandidateId = null;
+      const initialSpoilers = getContextualSpoilerWords();
       currentFilterState = {
         id: generateBlockId(),
         createdAt: new Date().toISOString(),
         extraRootProps: {},
         extraBlockProps: {},
         keywords: [],
-        spoilerWords: getContextualSpoilerWords(),
+        spoilerWords: initialSpoilers,
+        gen: { spoilerWords: initialSpoilers },
         topicWords: []
       };
       $("title").value = "";
@@ -3521,47 +3552,12 @@
     }
 
     /* =========================================================================
-       10. OFFLINE SERVICE WORKER REGISTRATION
+       10. OFFLINE STATUS INDICATOR
        ========================================================================= */
     function initOfflineSupport() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#07110d"/><rect x="18" y="34" width="92" height="16" rx="8" fill="#35e08a"/><rect x="18" y="58" width="70" height="16" rx="8" fill="#f4fff8" opacity="0.75"/><rect x="18" y="82" width="52" height="16" rx="8" fill="#35e08a" opacity="0.6"/></svg>`;
       const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
       $("pwa-icon").href = iconDataUrl;
-
-      const manifest = {
-        name: "NoLook Filter Studio",
-        short_name: "NoLook Studio",
-        description: "Create, edit, and export spoiler-protection filters compatible with NoLook.",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#07110d",
-        theme_color: "#07110d",
-        icons: [{ src: iconDataUrl, sizes: "128x128", type: "image/svg+xml" }]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      $("pwa-manifest").href = URL.createObjectURL(manifestBlob);
-
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-        const swCode = `
-          const CACHE = "nolook-studio-v1";
-          self.addEventListener("install", (e) => {
-            e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./"])).catch(() => {}));
-            self.skipWaiting();
-          });
-          self.addEventListener("fetch", (e) => {
-            if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-            e.respondWith(
-              fetch(e.request).then((res) => {
-                const clone = res.clone();
-                caches.open(CACHE).then((c) => c.put(e.request, clone));
-                return res;
-              }).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
 
       const updateNetworkBadge = () => {
         const online = navigator.onLine;
@@ -3645,6 +3641,31 @@
     }
 
     function setupChipAddition() {
+      $("confirmNo").addEventListener("click", () => $("confirmDialog").close("no"));
+      $("confirmYes").addEventListener("click", () => $("confirmDialog").close("yes"));
+      $("undoBtn").addEventListener("click", () => travel(-1));
+      $("redoBtn").addEventListener("click", () => travel(1));
+
+      document.addEventListener("keydown", (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || $("confirmDialog").open || (e.target instanceof Element && e.target.matches("input, textarea"))) return;
+        e.preventDefault();
+        travel(e.shiftKey ? 1 : -1);
+      });
+
+      $("textEditorGrid").hidden = true;
+      $("toggleEditorMode").addEventListener("click", () => {
+        const grid = $("textEditorGrid");
+        grid.hidden = !grid.hidden;
+        $("toggleEditorMode").textContent = t(grid.hidden ? "switchBulkMode" : "switchChipMode");
+      });
+
+      ["keywords", "spoilerWords", "topicWords"].forEach((k) => {
+        $(k).addEventListener("change", () => {
+          setListState(k, parseLines($(k).value));
+          updatePreviewAndValidation();
+        });
+      });
+
       const bindAdd = (inputId, targetKey) => {
         const input = $(inputId);
         const addAction = () => {
@@ -3669,7 +3690,107 @@
       bindAdd("addTopicInput", "topicWords");
     }
 
-    function initApp() {
+    const hist = [];
+    let pos = -1;
+    let searchSeq = 0;
+    let previousType = "";
+    let lastDraftAt = 0;
+    let lastDraftIsText = false;
+    const DRAFT_KEY = "nolook_studio_draft_v1";
+    const DRAFT_FIELDS = ["title", "mediaType", "blockName", "color", "strength", "language", "catIdentification", "catCharacters", "catTerminology", "catCustom"];
+
+    function saveDraft(e) {
+      try {
+        const j = JSON.stringify({
+          s: currentFilterState,
+          f: DRAFT_FIELDS.map((i) => $(i).value),
+          a: $("blockName").dataset.autoGenerated
+        });
+        if (j === hist[pos]) return;
+        const now = Date.now();
+        const isText = e?.type === "input" && e.target instanceof Element && e.target.matches("input, textarea");
+        const coalesce = isText && lastDraftIsText && now - lastDraftAt < 900 && pos > 0;
+        lastDraftAt = now;
+        lastDraftIsText = isText;
+        if (coalesce) {
+          hist[pos] = j;
+        } else {
+          hist.splice(pos + 1, Infinity, j);
+          if (hist.length > 200) hist.shift();
+          pos = hist.length - 1;
+        }
+        localStorage.setItem(DRAFT_KEY, j);
+        syncHistoryButtons();
+      } catch (err) {
+        console.warn("Draft not saved", err);
+      }
+    }
+
+    function askClear(message = "Changing Media Type clears the current filter. You can bring it back with Undo.") {
+      const box = $("confirmDialog");
+      $("confirmText").textContent = message;
+      box.returnValue = "";
+      box.showModal();
+      return new Promise((done) => box.addEventListener("close", () => done(box.returnValue === "yes"), { once: true }));
+    }
+
+    function syncHistoryButtons() {
+      $("undoBtn").disabled = pos <= 0;
+      $("redoBtn").disabled = pos >= hist.length - 1;
+    }
+
+    function travel(d) {
+      if (!hist[pos + d]) return;
+      pos += d;
+      syncHistoryButtons();
+      restoreDraft(hist[pos]);
+      const snapshot = JSON.stringify({ s: currentFilterState, f: DRAFT_FIELDS.map((i) => $(i).value), a: $("blockName").dataset.autoGenerated });
+      hist[pos] = snapshot;
+      try {
+        localStorage.setItem(DRAFT_KEY, snapshot);
+      } catch (err) {
+        console.warn("Draft not persisted after history travel", err);
+      }
+      lastDraftAt = 0;
+      lastDraftIsText = false;
+      setStatus(d < 0 ? "Undone." : "Redone.");
+    }
+
+    function restoreDraft(raw) {
+      if (!raw) return false;
+      try {
+        const d = JSON.parse(raw);
+        const s = d?.s;
+        if (!s || typeof s !== "object" || !Array.isArray(d.f)) return false;
+        const lists = ["keywords", "spoilerWords", "topicWords"];
+        if (!lists.every((k) => Array.isArray(s[k]))) return false;
+        currentFilterState = {
+          ...s,
+          id: typeof s.id === "string" && s.id.trim() ? s.id : generateBlockId(),
+          createdAt: s.createdAt || new Date().toISOString(),
+          extraRootProps: s.extraRootProps && typeof s.extraRootProps === "object" ? s.extraRootProps : {},
+          extraBlockProps: s.extraBlockProps && typeof s.extraBlockProps === "object" ? s.extraBlockProps : {},
+          gen: s.gen && typeof s.gen === "object" ? s.gen : {},
+          manual: s.manual && typeof s.manual === "object" ? s.manual : {},
+          removed: s.removed && typeof s.removed === "object" ? s.removed : {}
+        };
+        DRAFT_FIELDS.forEach((i, n) => { $(i).value = typeof d.f[n] === "string" ? d.f[n] : ""; });
+        previousType = $("mediaType").value;
+        $("blockName").dataset.autoGenerated = d.a ?? "true";
+        lists.forEach((k) => setListState(k, s[k]));
+        updateCompletenessIndicators();
+        updatePreviewAndValidation();
+        if (s.keywords.length || d.f[0] || d.f.slice(6).some(Boolean)) {
+          setStatus("Draft restored.");
+        }
+        return true;
+      } catch (e) {
+        console.warn("Draft not restored", e);
+        return false;
+      }
+    }
+
+    function initApp(initialDraft = null) {
       let savedLang = null;
       try {
         savedLang = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || "{}").uiLang;
@@ -3687,36 +3808,45 @@
 
       $("uiLanguage").addEventListener("change", (e) => applyUiLanguage(e.target.value));
 
-      let debounceTimer = null;
-      $("title").addEventListener("input", () => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => {
-          if ($("title").value.trim().length >= 3) runMediaSearch();
-        }, 650);
-      });
       $("title").addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          clearTimeout(debounceTimer);
           runMediaSearch();
         }
       });
       $("searchBtn").addEventListener("click", () => {
-        clearTimeout(debounceTimer);
         runMediaSearch();
       });
       $("closeCandidatesBtn").addEventListener("click", () => {
         $("candidatesBox").hidden = true;
       });
 
-      $("mediaType").addEventListener("change", () => {
-        if ($("title").value.trim().length >= 2) runMediaSearch();
+      previousType = $("mediaType").value;
+      $("mediaType").addEventListener("change", async () => {
+        const type = $("mediaType").value;
+        const title = $("title").value;
+        if (currentFilterState.keywords.length) {
+          $("mediaType").value = previousType;
+          if (!(await askClear())) return;
+        }
+        searchSeq++;
+        resetToFreshFilter();
+        $("mediaType").value = previousType = type;
+        $("title").value = title;
+        saveDraft();
       });
       $("strength").addEventListener("change", rebuildFilterFromCategories);
       $("language").addEventListener("change", rebuildFilterFromCategories);
       $("generate").addEventListener("click", rebuildFilterFromCategories);
       $("enrichBtn").addEventListener("click", () => enrichMissingMetadata(false));
-      $("resetStudioBtn").addEventListener("click", resetToFreshFilter);
+      $("resetStudioBtn").addEventListener("click", async () => {
+        if (currentFilterState.keywords.length || hasManualOrCustomTerms()) {
+          if (!(await askClear("Starting a new empty filter clears the current filter. You can bring it back with Undo."))) return;
+        }
+        searchSeq++;
+        resetToFreshFilter();
+        saveDraft();
+      });
 
       $("blockName").addEventListener("input", () => {
         $("blockName").dataset.autoGenerated = "false";
@@ -3741,13 +3871,22 @@
       $("closePrivacyBtn").addEventListener("click", () => $("privacyDialog").close());
 
       initOfflineSupport();
-      setListState("spoilerWords", getContextualSpoilerWords());
-      updateCompletenessIndicators();
-      updatePreviewAndValidation();
-      setStatus(t("statusReady"));
+
+      if (!restoreDraft(initialDraft)) {
+        const initialSpoilers = getContextualSpoilerWords();
+        currentFilterState.gen = { spoilerWords: initialSpoilers };
+        setListState("spoilerWords", initialSpoilers);
+        updateCompletenessIndicators();
+        updatePreviewAndValidation();
+        setStatus(t("statusReady"));
+      }
     }
 
-    initApp();
+    let draft0 = null;
+    try { draft0 = localStorage.getItem(DRAFT_KEY); } catch {}
+    initApp(draft0);
+    document.addEventListener("input", saveDraft);
+    document.addEventListener("change", saveDraft);
   })();
   </script>
 </body>

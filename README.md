@@ -40,9 +40,9 @@ Search across public media databases and choose the correct result when several 
 
 Inspect and fine-tune the franchise terms, characters, actors, phrases and final NoLook lists before generating the file. Manual additions are kept when the filter is regenerated.
 
-### Save filters on your device
+### Pick up where you left off
 
-Keep a local library of filters, reopen them later and export them again whenever you need them.
+Your current draft is saved automatically in your browser, with Undo and Redo while you work. Exported `.nolook` files download directly to your device.
 
 ## Importing a `.nolook` file into NoLook
 
@@ -75,7 +75,7 @@ Download [`NoLook_Filter_Studio.html`](NoLook_Filter_Studio.html) and open it in
 
 ## Privacy
 
-NoLook Filter Studio doesn't require an account. Saved filters stay on your device unless you export or share them yourself.
+NoLook Filter Studio doesn't require an account. Your current draft and interface preferences stay in your browser; exported filters stay on your device unless you share them yourself.
 
 Title searches may contact public metadata providers to identify the work and retrieve related terms.
 
@@ -89,6 +89,10 @@ NoLook Filter Studio is distributed as a single self-contained HTML file.
 | --- | --- |
 | `NoLook_Filter_Studio.html` | Complete application |
 | `docs/images/` | Repository images |
+
+## Version history
+
+See the [Releases page](https://github.com/SandwichPower/nolook-filter-studio/releases) for the changelog of each version.
 
 ## License
 
